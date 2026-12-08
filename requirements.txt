@@ -1,0 +1,16 @@
+# Análisis y limpieza de datos
+pandas==3.1.1
+numpy==2.5.5
+matplotlib==3.11.2
+
+# Descarga de datos (API del Ministerio)
+requests==2.34.2
+
+# Guardado de la capa silver en parquet
+pyarrow==26.0.1
+
+# Ejecución de notebooks en VS Code
+ipykernel==7.4.0
+
+# Lectura de Excel (serie del Brent de la EIA)
+python-calamine==0.10.0
