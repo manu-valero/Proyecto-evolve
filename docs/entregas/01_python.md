@@ -88,7 +88,7 @@ Cada dato cumple uno de estos papeles en el producto:
 | --- | --- | --- |
 | Precio histórico por estación y atributos de la estación | Acceso confirmado y estructura revisada ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Descargar el periodo completo; confirmar la hora de publicación del histórico del día anterior (notebook del Ministerio, apartado 1.7) |
 | Precio actual por estación | Acceso confirmado; mismos campos que el histórico | — |
-| Brent | Acceso confirmado y estructura revisada ([ficha 3.2](#32-precio-del-petróleo-brent-eia)). Calendario confirmado el 02/12/2026 | Repetir la observación de la hora de publicación el 09/12/2026 y aclarar las condiciones de uso comercial (dato de Thomson Reuters) |
+| Brent | Acceso confirmado y estructura revisada ([ficha 3.2](#32-precio-del-petróleo-brent-eia)). Calendario y hora de publicación observados el 02/12 y el 09/12/2026 | Aclarar las condiciones de uso comercial (dato de Thomson Reuters) |
 | Tipo de cambio euro/dólar | Acceso confirmado y estructura revisada ([ficha 3.3](#33-tipo-de-cambio-eurodólar-bce)) | Descarga completa con el script |
 | Festivos | Fuente identificada | Reunir las resoluciones de 2023 a 2026 y decidir el alcance de los festivos locales |
 | Consumo mensual del usuario | Hipótesis | Validar con 2–3 profesionales, junto con su disposición a esperar o desplazarse ([D-04](../decisiones.md#d-04-medición-del-valor-para-el-usuario)) |
@@ -195,7 +195,7 @@ Consultas comprobadas: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026
 
 Comprobaciones en [`02_revision_brent.ipynb`](../../notebooks/01_python/02_revision_brent.ipynb).
 
-**Estado:** acceso confirmado y estructura revisada (30/11 y 02/12/2026). Hora de publicación observada una sola vez; pendiente de repetir el 09/12/2026.
+**Estado:** acceso confirmado y estructura revisada (30/11 y 02/12/2026). Calendario y hora de publicación observados dos miércoles (02/12 y 09/12/2026). Pendiente: condiciones de uso ([D-08](../decisiones.md#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran)).
 
 #### Origen y acceso
 
@@ -207,8 +207,8 @@ Comprobaciones en [`02_revision_brent.ipynb`](../../notebooks/01_python/02_revis
 | Método de obtención | Descarga desde Python con una sesión con reintentos y lectura con pandas (requiere `python-calamine`). El notebook trabaja con un extracto de la publicación del 25/11/2026 (datos desde 2023 y hoja `Contents`) guardado en `data/revision/`, y hace una descarga en vivo en el apartado 1.4. El extracto lo genera el propio notebook (apartado 1.1) a partir del `.xls` completo, que solo se conserva en local |
 | Formato | Excel (`.xls`). En `Data 1`, tres filas de cabecera y después dos columnas: fecha y precio |
 | Requisitos | Ninguno: acceso público, sin registro ni clave |
-| Fecha de acceso | 29/11/2026 (primeras consultas), 30/11/2026 (comprobación del calendario) y 02/12/2026 (descarga en vivo del notebook) |
-| Incidencias | Ninguna en el acceso. La descarga de las 18:52 del 02/12/2026 todavía mostraba la publicación anterior; la publicación de ese día se observó después (ver Frecuencia y cobertura) |
+| Fecha de acceso | 29/11/2026 (primeras consultas), 30/11/2026 (comprobación del calendario), 02/12/2026 (descarga en vivo del notebook) y 09/12/2026 (segunda observación de la hora de publicación) |
+| Incidencias | Ninguna en el acceso. Las descargas de las 18:52 del 02/12 y de las 19:01 del 09/12 todavía mostraban la publicación anterior (ver Frecuencia y cobertura) |
 
 #### Condiciones de uso
 
@@ -242,9 +242,9 @@ Para la versión del producto, el modelo se construiría sin el Brent. Usaría s
 | Apartado | Contenido |
 | --- | --- |
 | Generación del dato | Un precio *spot* por día de mercado (lunes a viernes) |
-| Publicación | **Semanal**, los miércoles, con datos hasta el martes. La descarga en vivo del 02/12/2026 muestra `Release Date` 12/2/2026 y último dato del 01/12/2026. La página del EIA solo indica la fecha, no la hora; la hora observada manualmente fue entre las 18:55 y las 19:10 CET, pendiente de repetir el 09/12/2026. La marca horaria de `Contents` (02/12/2026, 10:41 en Washington) es la hora de generación del fichero, no la de publicación |
+| Publicación | **Semanal**, los miércoles hacia las 19:00 CET, con datos hasta el martes. Observado dos semanas: el 02/12/2026 entre las 18:55 y las 19:10 (último dato del 01/12) y el 09/12/2026 entre las 19:01 y las 19:07 (último dato del 08/12). La página de la EIA solo indica la fecha. La marca horaria de `Contents` (10:41 y 11:39 en Washington) es la hora de generación del fichero, no la de publicación |
 | Retraso a las 08:00 | El último Brent disponible tiene entre **2 días** (jueves) y **8 días** (miércoles) de antigüedad. El rango no cambia con la hora de publicación del miércoles, porque siempre es posterior a las 08:00 |
-| Periodo disponible | Desde el 20/05/1987. Usamos desde el 01/01/2023 ([D-02](../decisiones.md#d-02-alcance-inicial)): 986 días con dato en el extracto de la publicación del 25/11/2026 (hasta el 24/11). La descarga en vivo del 02/12/2026 llega hasta el 01/12/2026 |
+| Periodo disponible | Desde el 20/05/1987. Usamos desde el 01/01/2023 ([D-02](../decisiones.md#d-02-alcance-inicial)): 986 días con dato en el extracto de la publicación del 25/11/2026 (hasta el 24/11). La descarga en vivo del 09/12/2026 llega hasta el 08/12/2026 |
 | Días sin dato | Fines de semana y festivos bancarios del Reino Unido (31 laborables desde 2023). No hay huecos en la serie |
 | Cobertura geográfica | Precio de referencia internacional: el mismo para toda la zona |
 | ¿Sirve para el producto? | Sí, como predictora del coste de la materia prima, una vez convertida a euros con el tipo de cambio del BCE. Limitación: con publicación semanal, a las 08:00 solo se conoce el Brent de días anteriores, y el fichero no guarda la fecha de publicación de cada dato. Para reconstruir el pasado sin información futura hay que aplicar el calendario observado (apartado 1.2 del notebook) |
@@ -262,7 +262,6 @@ Rango desde 2023 en el extracto de la publicación del 25/11/2026: entre 59,93 y
 
 #### Pendiente
 
-- Repetir el miércoles 09/12/2026 la observación de la hora de publicación, con el notebook ejecutado de arriba abajo.
 - Aclarar las condiciones de uso comercial del dato de Thomson Reuters y si el extracto de revisión puede versionarse (consulta a `infoctr@eia.gov`). Si no se aclaran, se aplica la alternativa descrita en Condiciones de uso.
 - Decidir cómo se incorpora el Brent con su retraso de publicación al construir las variables, en [D-05](../decisiones.md#d-05-brent-y-tipo-de-cambio-a-las-0800).
 
@@ -364,7 +363,7 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 | --- | --- | --- | --- |
 | Ministerio, histórico | Precio vigente al cierre del día | Entre las 00:08 y las 01:45 del día siguiente (observado el 08/12, festivo); pendiente de confirmar en laborable (10/12) | Cierre de D‑1 (o anterior si aún no está publicado) |
 | Ministerio, precios actuales | Precio en el momento de la consulta | Cada media hora, según la nota del servicio | Precio de las 08:00 de D |
-| Brent (EIA) | Precio *spot* de cada día de mercado (lunes a viernes) | Semanal: miércoles, hacia las 19:00 CET (observación manual del 02/12/2026, entre las 18:55 y las 19:10), con datos hasta el martes | Brent del martes de la última semana publicada: entre 2 (jueves) y 8 días (miércoles) de antigüedad |
+| Brent (EIA) | Precio *spot* de cada día de mercado (lunes a viernes) | Semanal: miércoles hacia las 19:00 CET (observado el 02/12 y el 09/12/2026, entre las 18:55 y las 19:10), con datos hasta el martes | Brent del martes de la última semana publicada: entre 2 (jueves) y 8 días (miércoles) de antigüedad |
 | Tipo de cambio (BCE) | Tipo de referencia del día hábil (concertación de las 14:10–14:15 CET) | Diaria, hacia las 16:00 CET, salvo cierres de TARGET | Tipo del último día hábil publicado (de 1 a 5 días de antigüedad) |
 | Festivos | — | [PENDIENTE, notebook 04 y ficha 3.4] | [PENDIENTE, notebook 04 y ficha 3.4] |
 
