@@ -1,6 +1,6 @@
 # Actividad 1: Python. Fuentes de datos, EDA y limpieza
 
-**Estado:** en curso (actualizado el 08/12/2026)
+**Estado:** en curso (actualizado el 10/12/2026)
 
 ## Índice
 
@@ -86,7 +86,7 @@ Cada dato cumple uno de estos papeles en el producto:
 
 | Dato | Estado | Qué falta |
 | --- | --- | --- |
-| Precio histórico por estación y atributos de la estación | Acceso confirmado y estructura revisada ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Descargar el periodo completo; confirmar la hora de publicación del histórico del día anterior (notebook del Ministerio, apartado 1.7) |
+| Precio histórico por estación y atributos de la estación | Acceso confirmado y estructura revisada ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Descargar el periodo completo |
 | Precio actual por estación | Acceso confirmado; mismos campos que el histórico | — |
 | Brent | Acceso confirmado y estructura revisada ([ficha 3.2](#32-precio-del-petróleo-brent-eia)). Calendario y hora de publicación observados el 02/12 y el 09/12/2026 | Aclarar las condiciones de uso comercial (dato de Thomson Reuters) |
 | Tipo de cambio euro/dólar | Acceso confirmado y estructura revisada ([ficha 3.3](#33-tipo-de-cambio-eurodólar-bce)) | Descarga completa con el script |
@@ -99,7 +99,7 @@ Una ficha por fuente. Las comprobaciones en las que se basan están en los noteb
 
 ### 3.1 Servicio REST de precios de carburantes (Ministerio)
 
-**Estado:** en revisión. Hay muestra real (Sevilla, gasóleo A habitual). Quedan por cerrar la hora de publicación del histórico y las condiciones de uso particulares del servicio (ver Pendiente).
+**Estado:** en revisión. Hay muestra real (Sevilla, gasóleo A habitual). Quedan por cerrar las condiciones de uso particulares del servicio y las comprobaciones sobre el periodo completo (ver Pendiente).
 
 #### Origen y acceso
 
@@ -111,7 +111,7 @@ Una ficha por fuente. Las comprobaciones en las que se basan están en los noteb
 | Parámetros | Producto 4 (gasóleo A habitual) y provincia 41 (Sevilla) |
 | Dominios | La función `consultar()` prueba primero el dominio oficial, `sedeaplicaciones.minetur.gob.es`, y si falla tras tres reintentos, el alternativo, `energia.serviciosmin.gob.es`. El oficial tuvo cortes intermitentes (`ConnectionResetError`) el 28/11/2026. El alternativo devolvió la misma lista de estaciones (440 en la consulta del 01/10/2026); solo cambia la tilde de la `Nota`. Ambas ayudas describen las mismas operaciones, aunque el alternativo escribe la ruta con «Rest» en minúsculas; el código usa la forma de la ruta del dominio oficial en los dos |
 | Método | `consultar()` en el notebook de revisión, con reintentos y registro del dominio que responde en cada consulta |
-| Fechas de acceso | Del 28/11/2026 al 08/12/2026 |
+| Fechas de acceso | Del 28/11/2026 al 10/12/2026 |
 
 #### Condiciones de uso
 
@@ -144,7 +144,7 @@ Los datos completos se guardan en `data/raw/`, excluida de Git. En el repositori
 - **Precios actuales:** la nota del servicio indica que se actualizan cada media hora. No lo hemos verificado: la hora de la cabecera de los precios actuales es la de la consulta, no la de la última actualización, y no tenemos consultas separadas por más de media hora en las que comparar cambios.
 - **Histórico:** una fila por estación y día, con el precio vigente al cierre del día. Verificado dos veces: el histórico del 28/11/2026 coincide con los precios actuales de las 23:55 en las 438 estaciones presentes en ambas fuentes, y el del 01/12/2026, en las 441. La cabecera solo indica el día, no la hora.
 - **Cambios de madrugada:** entre las 23:55 del 28/11 y las 08:00 del 29/11, el precio cambió en 65 de 438 estaciones (14,8 %; 60 bajaron y 5 subieron). En la noche laborable del 01/12 (23:55) al 02/12 (08:00), cambió en 28 de 441 (6,3 %; 13 bajaron y 15 subieron). Son dos noches: describen el fenómeno, pero no bastan para estimar su frecuencia.
-- **Hora de publicación del histórico del día anterior:** entre las 00:08 y las 01:45. El 08/12/2026, la consulta del histórico del 07/12 devolvió una lista vacía a las 00:08 y 442 estaciones a las 01:45; a las 08:00 (festivo) seguía con 442. Pendiente de confirmar a las 08:00 del 10/12/2026 (laborable). Esta hora determina si la recomendación de las 08:00 puede usar el histórico del día anterior.
+- **Hora de publicación del histórico del día anterior:** entre las 00:08 y las 01:45. El 08/12/2026, la consulta del histórico del 07/12 devolvió una lista vacía a las 00:08 y 442 estaciones a las 01:45; a las 08:00 (festivo) seguía con 442. El 10/12/2026 (laborable), el histórico del 09/12 ya tenía 441 estaciones a las 07:50. En las dos mañanas, por tanto, la recomendación de las 08:00 podía usar el cierre de D‑1. Son dos observaciones: la descarga diaria del producto deberá comprobar igualmente que la respuesta no llegue vacía.
 
 #### Cobertura
 
@@ -173,10 +173,9 @@ Consultas comprobadas: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026
 
 #### Pendiente
 
-1. Hora de publicación del histórico: comprobaciones hechas a las 00:08 (vacía), 01:45 (442) y 08:00 del 08/12 (festivo, 442). Pendiente: comprobación de las 08:00 del 10/12 (laborable).
-2. Valores de `Tipo Venta` en el periodo completo (en las fechas revisadas solo aparece `P`).
-3. Inicio real del histórico y periodo descargado.
-4. Comprobación de privacidad (campos que identifiquen a personas físicas).
+1. Valores de `Tipo Venta` en el periodo completo (en las fechas revisadas solo aparece `P`).
+2. Inicio real del histórico y periodo descargado.
+3. Comprobación de privacidad (campos que identifiquen a personas físicas).
 
 #### Evidencias
 
@@ -189,7 +188,7 @@ Consultas comprobadas: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026
   - `minetur_help_sedeaplicaciones_2026-11-28.png`: operaciones del servicio en el dominio oficial.
   - `minetur_help_serviciosmin_2026-11-28.png`: operaciones del servicio en el dominio alternativo.
   - `miteco_carburantes_2026-12-08.png`: página del Ministerio que remite al Geoportal de Hidrocarburos (responsable de los datos).
-- Salidas de 1.7: 08/12 a las 00:08 (vacía), a las 01:45 (442) y a las 08:00 (442), transcritas en las observaciones del notebook. Salida de las 08:00 del 10/12: [COMPLETAR].
+- Salidas de 1.7: 08/12 a las 00:08 (vacía), a las 01:45 (442) y a las 08:00 (442), transcritas en las observaciones del notebook. Salidas del 10/12 (laborable), también transcritas: 07:50 (ejecución manual) y 07:53 (ejecución completa), con 441 estaciones.
 
 ### 3.2 Precio del petróleo Brent (EIA)
 
@@ -361,7 +360,7 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 
 | Fuente | Fecha del dato | Cuándo se publica | Último dato disponible a las 08:00 de D |
 | --- | --- | --- | --- |
-| Ministerio, histórico | Precio vigente al cierre del día | Entre las 00:08 y las 01:45 del día siguiente (observado el 08/12, festivo); pendiente de confirmar en laborable (10/12) | Cierre de D‑1 (o anterior si aún no está publicado) |
+| Ministerio, histórico | Precio vigente al cierre del día | De madrugada: entre las 00:08 y las 01:45 del día siguiente (observado el 08/12). Disponible antes de las 08:00 en festivo (08/12) y en laborable (10/12) | Cierre de D‑1 (o anterior si aún no está publicado) |
 | Ministerio, precios actuales | Precio en el momento de la consulta | Cada media hora, según la nota del servicio | Precio de las 08:00 de D |
 | Brent (EIA) | Precio *spot* de cada día de mercado (lunes a viernes) | Semanal: miércoles hacia las 19:00 CET (observado el 02/12 y el 09/12/2026, entre las 18:55 y las 19:10), con datos hasta el martes | Brent del martes de la última semana publicada: entre 2 (jueves) y 8 días (miércoles) de antigüedad |
 | Tipo de cambio (BCE) | Tipo de referencia del día hábil (concertación de las 14:10–14:15 CET) | Diaria, hacia las 16:00 CET, salvo cierres de TARGET | Tipo del último día hábil publicado (de 1 a 5 días de antigüedad) |
