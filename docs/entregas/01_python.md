@@ -71,9 +71,9 @@ Cada dato cumple uno de estos papeles en el producto:
 | --- | --- | --- | --- | --- |
 | Precio del gasóleo A por estación y día | fecha, id_estacion, precio (€/L) | Variable objetivo | Ranking de estaciones más baratas, variable que se predice y base para medir el ahorro | Ministerio, histórico |
 | Ubicación de la estación | municipio, dirección, latitud, longitud | Filtro o contexto | Filtrar por zona, mostrar el mapa y comparar estaciones del mismo municipio (ahorro de «dónde») | Ministerio |
-| Marca de la estación | rótulo | Predictora y contexto | Las marcas pueden fijar y cambiar precios de forma diferente; además ayuda al usuario a identificar la estación | Ministerio |
+| Marca de la estación | rótulo | Predictora y contexto | Las marcas pueden fijar y cambiar precios de forma diferente; además ayuda al usuario a identificar la estación. El histórico solo da la marca actual de cada estación, no la que tenía en cada fecha ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio), [D-09](../decisiones.md#d-09-atributos-de-las-estaciones)) | Ministerio |
 | Horario | horario | Filtro o contexto | Descartar estaciones que no estén abiertas cuando el usuario puede repostar | Ministerio |
-| Tipo de venta | tipo_venta (público o restringido) | Filtro | Excluir estaciones con venta restringida, a las que el usuario no puede acceder | Ministerio |
+| Tipo de venta | tipo_venta (`P`, `R` o `A`; significado en la [ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Filtro | Excluir estaciones con venta restringida, a las que el usuario no puede acceder. Qué hacer con el código `A` se decidirá en el EDA | Ministerio |
 | Precio actual por estación | id_estacion, precio (€/L), fecha y hora de actualización | Variable objetivo (en producción) | Ranking del día en el MVP; no se usa para entrenar | Ministerio, precios actuales |
 | Precio del petróleo Brent | fecha, precio ($/barril) | Predictora | Coste de la materia prima: sus variaciones suelen trasladarse al precio en gasolinera con unos días de retraso | EIA |
 | Tipo de cambio euro/dólar | fecha, dólares por euro | Predictora | Convertir el Brent a euros: un euro más débil encarece el combustible aunque el Brent no cambie | BCE |
@@ -160,20 +160,25 @@ Consultas comprobadas: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026
 #### Granularidad y variables
 
 - **Registro:** una estación en un día, con su precio de gasóleo A al cierre. `IDEESS` identifica la estación; no hay `IDEESS` duplicados en las fechas revisadas.
+- **Atributos de la fecha y atributos actuales:** el precio, `Tipo Venta` y `Remisión` corresponden a la fecha consultada. `Rótulo`, `Horario`, `Dirección`, `Margen`, coordenadas, `C.P.` y `Municipio` son los actuales de la estación, aunque se consulte una fecha pasada. Evidencia (notebook de revisión, apartado 1.8):
+  - el histórico del 10/01/2023 incluye 22 estaciones MOEVE, marca que CEPSA adoptó a finales de 2024;
+  - las 2 estaciones que cambiaron de horario entre el 02/12 y el 10/12/2026 aparecen con el horario nuevo en los históricos de 2023 y 2026.
+
+  Consecuencias: no hay historia de rótulos ni horarios, y volver a descargar un día reproduce su precio, pero no necesariamente sus atributos ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)).
 - **Cabecera:** `Fecha` (solo día), `Nota`, `ResultadoConsulta` y `ListaEESSPrecio`.
 - **Variables de cada estación (17 columnas):** `IDEESS`, `PrecioProducto`, `Rótulo`, `Dirección`, `C.P.`, `Municipio`, `IDMunicipio`, `Localidad`, `Latitud`, `Longitud (WGS84)`, `Horario`, `Tipo Venta`, `Margen`, `Remisión`, `Provincia`, `IDProvincia` e `IDCCAA`.
 - **Tipos:** todo llega como texto. El precio y las coordenadas usan coma decimal y deben convertirse a número. `C.P.` se mantiene como texto.
 - **Constantes en el alcance:** `Provincia`, `IDProvincia` e `IDCCAA`.
 - **Significado de los códigos**, según los anexos de la [Orden ITC/2308/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-14592), que regula cómo comunican los precios las estaciones (anexo I.1.1, tabla 1 y sus notas):
   - `Margen`: «D, I o N (Derecho, Izquierdo, No aplicable)». «El margen D se definirá en sentido creciente del kilometraje de la carretera, siendo I el opuesto y N cuando no sea aplicable».
-  - `Tipo Venta`: «P: venta al público en general» y «R: venta restringida a los asociados o cooperativistas». Existe también el código A, para quien vende productos distintos al público y a sus asociados.
-  - `Remisión` (`OM`, `dm`): los códigos no aparecen en la orden. **Interpretación no confirmada:** indican quién comunica el precio. La orden obliga a comunicarlo a los «operadores al por mayor» por las estaciones de su red y a los distribuidores al por menor que no forman parte de ella. `OM` sería el operador mayorista y `dm`, el distribuidor minorista. No se usa como variable del producto, así que esta duda no afecta al análisis.
+  - `Tipo Venta`: «P: venta al público en general» y «R: venta restringida a los asociados o cooperativistas». Existe también el código A: «El código A se pondrá en el caso donde venda productos diferentes al público en general y a sus asociados o cooperativistas» (tabla 1, nota 4). La orden prevé un campo aparte con los productos de venta restringida (`XTOS_VTA_RGDA_COOP`) que el servicio REST no incluye, así que con `A` no se sabe si el gasóleo A de la estación se vende al público.
+  - `Remisión` (`OM`, `dm`): los códigos no aparecen en la orden. **Interpretación no confirmada:** indican quién comunica el precio. La orden obliga a comunicarlo a los «operadores al por mayor» por las estaciones de su red y a los distribuidores al por menor que no forman parte de ella. `OM` sería el operador mayorista y `dm`, el distribuidor minorista. Que cambie de una fecha a otra (apartado 1.8 del notebook) encaja con esta interpretación, pero no la confirma. No se usa como variable del producto, así que esta duda no afecta al análisis.
   - Los anexos se modificaron en 2020 y en diciembre de 2025 ([BOE-A-2025-25592](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-25592)), pero esas versiones se publican en la sede electrónica del Ministerio y no las hemos consultado. Los valores que aparecen en los datos coinciden con los de 2007.
 - **Calidad en las fechas revisadas:** sin precios vacíos ni valores no numéricos, sin `IDEESS` duplicados. [AMPLIAR con el periodo completo cuando esté descargado.]
 
 #### Pendiente
 
-1. Valores de `Tipo Venta` en el periodo completo (en las fechas revisadas solo aparece `P`).
+1. Valores de `Tipo Venta` y cambios de `Remisión` en el periodo completo (en el histórico del 10/01/2023 aparece `A` en 2 estaciones), en el EDA.
 2. Inicio real del histórico y periodo descargado.
 3. Comprobación de privacidad (campos que identifiquen a personas físicas).
 

@@ -14,6 +14,7 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 | [D-06](#d-06-dominio-de-respaldo-del-ministerio) | Dominio de respaldo del Ministerio | 1 | Vigente |
 | [D-07](#d-07-respaldo-del-bce) | Respaldo del BCE ante fallos de la API | 1 | Vigente |
 | [D-08](#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran) | Alternativa al Brent si sus condiciones de uso no se aclaran | 1 | Provisional |
+| [D-09](#d-09-atributos-de-las-estaciones) | Atributos de las estaciones: precio, `Tipo Venta` y `Remisión` por día; el resto, actuales | 1 | Vigente |
 
 ---
 
@@ -129,6 +130,20 @@ Para saber qué supone prescindir del Brent, en la actividad 4 se comparará el 
 **Revisar si:**
 - La EIA (`infoctr@eia.gov`) o el titular responden. Si permiten el uso, D-08 queda sin efecto; si lo deniegan, se aplica.
 - La comparación de la actividad 4 muestra que el Brent mejora claramente el modelo. En ese caso hay que buscar una fuente de precios del crudo o de los carburantes al por mayor con reutilización permitida, todavía sin identificar.
+
+---
+
+## D-09. Atributos de las estaciones
+
+**Decisión:** en silver, los datos del Ministerio se separan en dos tablas según el momento al que corresponde cada dato:
+- `precios_diarios`: una fila por estación y día, con el precio, `Tipo Venta` y `Remisión`, que son de esa fecha;
+- `estaciones`: una fila por `IDEESS`, con los atributos descriptivos (rótulo, dirección, municipio, coordenadas, horario y margen) de la descarga más reciente y su fecha de descarga.
+
+El rótulo solo se usará como variable predictora si el EDA lo justifica. En ese caso se declarará que es la marca actual de la estación, no la que tenía en cada fecha.
+
+**Motivo:** el histórico devuelve el precio de la fecha consultada, pero los atributos descriptivos actuales de la estación (apartado 1.8 del [notebook del Ministerio](../notebooks/01_python/01_revision_ministerio.ipynb) y ficha 3.1 de [`01_python.md`](entregas/01_python.md#31-servicio-rest-de-precios-de-carburantes-ministerio)). No hay una historia de esos atributos que conservar. Repetirlos en cada fila diaria daría a entender que sí la hay.
+
+**Revisar si:** el Ministerio publica atributos históricos o aparece otra fuente con la marca de cada estación por fecha.
 
 ---
 
