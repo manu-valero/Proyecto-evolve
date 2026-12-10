@@ -80,7 +80,7 @@ Cada dato cumple uno de estos papeles en el producto:
 | Calendario | fecha, día de la semana, festivo (nacional, autonómico, local) | Predictora | Recoger patrones semanales y efectos de festivos y puentes | BOE (festivos); el día de la semana se calcula a partir de la fecha |
 | Consumo mensual del usuario | litros al mes | Conversión | Pasar el ahorro de €/L a €/mes | Supuesto inicial de 400 L/mes, a validar en entrevistas |
 
-**Limitación de partida:** la recomendación se emite a las 08:00, pero el histórico recoge el precio vigente al cierre de cada día (verificado en el [notebook de revisión](../../notebooks/01_python/01_revision_ministerio.ipynb), apartado 1.6). El precio de «hoy a las 08:00» se aproximará con el cierre de D‑1. En las dos noches observadas, esta aproximación fue exacta en el 85,2 % de las estaciones (de sábado a domingo, 28-29/11/2026) y en el 93,7 % (laborable, 01-02/12/2026); el resto cambió de madrugada, casi siempre en 1 céntimo y como máximo en 5. En producción, el producto usará los precios actuales, que se actualizan cada media hora.
+**Limitación de partida:** la recomendación se emite a las 08:00, pero el histórico recoge el precio vigente al cierre de cada día (verificado en el [notebook de revisión](../../notebooks/01_python/01_revision_ministerio.ipynb), apartado 1.6). El precio de «hoy a las 08:00» se aproximará con el cierre de D‑1. En las dos noches observadas, esta aproximación fue exacta en el 85,2 % de las estaciones (de sábado a domingo, 28-29/11/2026) y en el 93,7 % (laborable, 01-02/12/2026); el resto cambió de madrugada, casi siempre en 1 céntimo y como máximo en 5. En producción, el producto usará los precios actuales, que se actualizan cada media hora según la nota del servicio (no verificado, ver ficha 3.1).
 
 ### Datos obtenidos y datos pendientes
 
@@ -99,7 +99,7 @@ Una ficha por fuente. Las comprobaciones en las que se basan están en los noteb
 
 ### 3.1 Servicio REST de precios de carburantes (Ministerio)
 
-**Estado:** en revisión. Hay muestra real (Sevilla, gasóleo A habitual). Quedan por cerrar las condiciones de uso particulares del servicio y las comprobaciones sobre el periodo completo (ver Pendiente).
+**Estado:** en revisión. Hay muestra real (Sevilla, gasóleo A habitual). Quedan por cerrar las comprobaciones sobre el periodo completo (ver Pendiente). Las condiciones de uso solo habrá que revisarlas si vuelve a publicarse la ficha del conjunto en datos.gob.es (ver Condiciones de uso).
 
 #### Origen y acceso
 
@@ -150,7 +150,7 @@ Los datos completos se guardan en `data/raw/`, excluida de Git. En el repositori
 
 - **Geográfica:** provincia de Sevilla (41). Entre 440 y 444 estaciones con gasóleo A en octubre de 2026, y 419 en enero de 2023.
 - **Producto:** solo gasóleo A habitual (ID 4). Quedan fuera los demás gasóleos del listado (Premium, B, C) y el resto de carburantes.
-- **Número de estaciones:** varía de un día a otro. En el histórico del 28/11/2026 hay 439 estaciones; 438 de ellas tienen precio en los precios actuales de esa misma noche. Entre el 28 y el 30/11 los precios actuales devolvieron 438 estaciones, y el 01/12 devolvieron 443. Una estación (IDEESS 9701) aparece en el histórico del 28/11 y no en los precios actuales de ese día.
+- **Número de estaciones:** varía de un día a otro. En el histórico del 28/11/2026 hay 439 estaciones; 438 de ellas tienen precio en los precios actuales de esa misma noche. Entre el 28 y el 30/11 los precios actuales devolvieron 438 estaciones, el 01/12 devolvieron 443, el 07/12 devolvieron 442 y el 10/12, 441. Una estación (IDEESS 9701) aparece en el histórico del 28/11 y no en los precios actuales de ese día.
 - **Temporal:** [PENDIENTE: inicio real del histórico en el servicio. Comprobado solo desde el 10/01/2023.]
 
 #### Periodo
