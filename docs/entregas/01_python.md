@@ -86,7 +86,7 @@ Cada dato cumple uno de estos papeles en el producto:
 
 | Dato | Estado | Qué falta |
 | --- | --- | --- |
-| Precio histórico por estación y atributos de la estación | Acceso confirmado y estructura revisada ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Descargar el periodo completo |
+| Precio histórico por estación y atributos de la estación | Acceso confirmado y estructura revisada ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Descargado el periodo completo del 01/01/2023 al 10/12/2026 mediante src/descarga_datos.py (1.438 días con datos de 1.440 posibles; 611.886 filas). |
 | Precio actual por estación | Acceso confirmado; mismos campos que el histórico | — |
 | Brent | Acceso confirmado y estructura revisada ([ficha 3.2](#32-precio-del-petróleo-brent-eia)). Calendario y hora de publicación observados el 02/12 y el 09/12/2026 | Aclarar las condiciones de uso comercial (dato de Thomson Reuters) |
 | Tipo de cambio euro/dólar | Acceso confirmado y estructura revisada ([ficha 3.3](#33-tipo-de-cambio-eurodólar-bce)) | Descarga completa con el script |
@@ -99,7 +99,7 @@ Una ficha por fuente. Las comprobaciones en las que se basan están en los noteb
 
 ### 3.1 Servicio REST de precios de carburantes (Ministerio)
 
-**Estado:** en revisión. Hay muestra real (Sevilla, gasóleo A habitual). Quedan por cerrar las comprobaciones sobre el periodo completo (ver Pendiente). Las condiciones de uso solo habrá que revisarlas si vuelve a publicarse la ficha del conjunto en datos.gob.es (ver Condiciones de uso).
+**Estado:** descarga completa del periodo (01/01/2023 a 10/12/2026) y EDA diagnóstico finalizados. Las condiciones de uso solo habrá que revisarlas si vuelve a publicarse la ficha del conjunto en datos.gob.es (ver Condiciones de uso).
 
 #### Origen y acceso
 
@@ -109,7 +109,7 @@ Una ficha por fuente. Las comprobaciones en las que se basan están en los noteb
 | Servicio | API REST pública de precios de carburantes, sin clave ni registro. Responde en JSON si la petición indica `Accept: application/json`; en el navegador devuelve XML. Ayuda del servicio: `sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/help` y `energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/help` |
 | Consultas usadas | Histórico por día: `EstacionesTerrestresHist/FiltroProvinciaProducto/{dd-mm-aaaa}/41/4`<br>Precios actuales: `EstacionesTerrestres/FiltroProvinciaProducto/41/4`<br>Listados de referencia: `Listados/ProductosPetroliferos/` y `Listados/Provincias/` |
 | Parámetros | Producto 4 (gasóleo A habitual) y provincia 41 (Sevilla) |
-| Dominios | La función `consultar()` prueba primero el dominio oficial, `sedeaplicaciones.minetur.gob.es`, y si falla tras tres reintentos, el alternativo, `energia.serviciosmin.gob.es`. El oficial tuvo cortes intermitentes (`ConnectionResetError`) el 28/11/2026. El alternativo devolvió la misma lista de estaciones (440 en la consulta del 01/10/2026); solo cambia la tilde de la `Nota`. Ambas ayudas describen las mismas operaciones, aunque el alternativo escribe la ruta con «Rest» en minúsculas; el código usa la forma de la ruta del dominio oficial en los dos |
+| Dominios | Consultar primero `sedeaplicaciones.minetur.gob.es` y, si falla tras tres reintentos, `energia.serviciosmin.gob.es`, que ofrece el mismo servicio y la misma ruta. Finalmente, cambiamos el orden, intentaremos conectar en primer lugar con `energia.serviciosmin.gob.es` y, si falla tras tres reintentos, `sedeaplicaciones.minetur.gob.es`. El dominio oficial cortó las conexiones desde Python el 28/11/2026, aunque respondía en el navegador. El dominio alternativo devolvió la misma lista de estaciones en la consulta del 01/10/2026 (440 estaciones). Su `Nota` llega con la tilde mal codificada, sin efecto en el análisis. El 29/11 a las 23:23 respondió el dominio oficial; el 30/11 y el 01/12, el alternativo. En las pruebas realizadas los días posteriores no respondió el dominio oficial, pero sí el alternativo. Para la extracción de data raw implicaba demasiado tiempo esperar a las conexiones fallidas, por lo que se ha decidido invertir el orden de consulta.  |
 | Método | `consultar()` en el notebook de revisión, con reintentos y registro del dominio que responde en cada consulta |
 | Fechas de acceso | Del 28/11/2026 al 10/12/2026 |
 
@@ -135,7 +135,9 @@ La cita nombra al MITECO, responsable de los datos, y no al organismo que public
 
 #### Protección y privacidad
 
-Los datos describen estaciones de servicio: dirección, municipio, coordenadas, horario, marca y precio. No recogen datos de clientes. [PENDIENTE: comprobar si algún campo identifica a una persona física, por ejemplo una estación a nombre de un autónomo, y anotar el resultado.]
+Los datos describen estaciones de servicio: dirección, municipio, coordenadas, horario, marca y precio. No recogen datos de clientes.
+
+Comprobado en el EDA sobre las 470 estaciones: 152 rótulos aparecen en una sola estación y corresponden a marcas, razones sociales (S.L., S.C.A., S.COOP.AND), localidades o siglas. No aparece ningún nombre con apellidos; casos como E.S. IÑIGO, HIJOS DE OLIVA o NUEVA CALONGE no identifican a una persona física concreta, y la dirección corresponde al establecimiento comercial publicado oficialmente.
 
 Los datos completos se guardan en `data/raw/`, excluida de Git. En el repositorio solo quedan las muestras de revisión citadas en Evidencias.
 
@@ -151,7 +153,7 @@ Los datos completos se guardan en `data/raw/`, excluida de Git. En el repositori
 - **Geográfica:** provincia de Sevilla (41). Entre 440 y 444 estaciones con gasóleo A en octubre de 2026, y 419 en enero de 2023.
 - **Producto:** solo gasóleo A habitual (ID 4). Quedan fuera los demás gasóleos del listado (Premium, B, C) y el resto de carburantes.
 - **Número de estaciones:** varía de un día a otro. En el histórico del 28/11/2026 hay 439 estaciones; 438 de ellas tienen precio en los precios actuales de esa misma noche. Entre el 28 y el 30/11 los precios actuales devolvieron 438 estaciones, el 01/12 devolvieron 443, el 07/12 devolvieron 442 y el 10/12, 441. Una estación (IDEESS 9701) aparece en el histórico del 28/11 y no en los precios actuales de ese día.
-- **Temporal:** [PENDIENTE: inicio real del histórico en el servicio. Comprobado solo desde el 10/01/2023.]
+- **Temporal:** De los 1.440 días entre el 01/01/2023 y el 10/12/2026, hay datos en 1.438 días; faltan el 21/05/2025 y el 22/05/2025 (el servicio responde con lista vacía). En el periodo completo hay 470 estaciones distintas, entre 399 y 445 estaciones por día (mediana 424), sin nulos ni textos vacíos en las 20 columnas y sin duplicados en (fecha, IDEESS). En Tipo Venta, el código P aparece en 609.767 filas y el código A en 2.119 filas (3 estaciones), con 2 estaciones que cambian de valor en el periodo. En Remisión, aparecen dm (432.043 filas) y OM (179.843 filas), cambiando en 56 estaciones.
 
 #### Periodo
 
@@ -373,15 +375,65 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 
 ## 4. EDA y diagnóstico de calidad
 
-*Pendiente*
+El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/ministerio/`, 01/01/2023 a 10/12/2026) está en el notebook `05_eda_limpieza.ipynb` (solo diagnóstico, sin modificar los datos crudos).
+
+### 4.1 Resumen de hallazgos por bloque
+
+1. **Carga y vista general:** 611.886 filas y 20 columnas (las 17 del servicio más `fecha_consulta`, `fecha_cabecera` y `fecha_descarga`), unos 207 MB en memoria. Todos los campos llegan como texto (`object`), incluidos precios y coordenadas con coma decimal.
+2. **Cobertura temporal:** 1.438 días con datos de 1.440 posibles (01/01/2023 a 10/12/2026). Faltan el 21/05/2025 y el 22/05/2025, en los que el servicio responde OK con 0 estaciones. Cada día contiene entre 399 y 445 estaciones (mediana 424), con una tendencia ligeramente creciente (de ~415 a ~440) y una caída puntual a 399 hacia finales de 2023.
+3. **Coherencia de fechas:** 0 cabeceras ilegibles y 0 discrepancias entre `fecha_cabecera` y `fecha_consulta` (la cabecera incluye siempre `0:00:00`).
+4. **Valores ausentes y vacíos:** 0 nulos (`NaN`) y 0 cadenas vacías en las 20 columnas. En esta fuente, la ausencia de reporte de una estación en un día se refleja como ausencia de fila, no como campo vacío. Sin embargo, existen valores sin información codificados como texto en `Rótulo` (`NINGUNO`, `SIN NOMBRE` en 3 estaciones).
+5. **Duplicados:** 0 filas duplicadas y 0 pares `(fecha_consulta, IDEESS)` repetidos.
+6. **Precios:** el 100 % de los valores se convierte correctamente a número decimal. El rango va de 1,021 a 2,199 €/L (media 1,546 €/L; mediana 1,529 €/L), sin valores fuera del intervalo de control 1,00–2,50 €/L. Se observa un tramo bajo sostenido en 2024–2025 (donde se sitúa el mínimo de 1,021 €/L) y un repunte pronunciado de la mediana en el primer trimestre de 2026.
+7. **Ubicación geográfica:** todas las coordenadas se convierten a decimal. Latitud entre 36,85 y 38,09 y longitud entre −6,32 y −4,68 (0 filas fuera de la caja envolvente de Sevilla, sin coordenadas a cero ni intercambiadas).
+8. **Columnas categóricas y constantes:**
+   - **Constantes:** `Provincia` (`SEVILLA`), `IDProvincia` (`41`) e `IDCCAA` (`01`) tienen un único valor en todo el dataset.
+   - **Variables del día consultado ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)):** `Tipo Venta` presenta `P` (609.767 filas) y `A` (2.119 filas en 3 estaciones; 2 estaciones cambian de valor). `Remisión` presenta `dm` (432.043 filas) y `OM` (179.843 filas; 56 estaciones cambian de valor). `Margen` toma los valores `D`, `N` e `I`.
+   - **Municipios y rótulos:** 97 municipios distintos. En `Rótulo`, la marca más frecuente es `REPSOL` (124.296 filas), seguida de `SHELL` y `CEPSA`, con espacios sobrantes y variantes tipográficas (p. ej., `'REPSOL '`, `PERTROPRIX`).
+9. **Estabilidad de estaciones:** hay 470 estaciones (`IDEESS`) distintas. 226 están presentes los 1.438 días; la mediana de presencia es de 1.437 días y el mínimo es de 15 días (244 estaciones tienen presencia parcial por aperturas, cierres o días sin reporte). Todos los ficheros se descargaron el 11/12/2026 y 0 estaciones muestran más de un valor en `Rótulo`, `Dirección`, `Municipio`, `Localidad` u `Horario`, confirmando [D-09](../decisiones.md#d-09-atributos-de-las-estaciones).
+10. **Privacidad:** no existen datos de personas físicas; los rótulos individuales corresponden a marcas comerciales, razones sociales o denominaciones locales, y las direcciones son ubicaciones públicas de establecimientos comerciales.
+
+### 4.2 Resumen de problemas detectados y tratamiento
+
+| Problema detectado | Alcance | Naturaleza | Tratamiento en limpieza (silver) / modelado (gold) |
+| --- | --- | --- | --- |
+| Días 21 y 22/05/2025 sin datos | 2 días | Hueco de la fuente | No rellenar en silver; documentar y gestionar desfases en gold |
+| `PrecioProducto` con coma decimal en texto | 611.886 filas | Formato | Convertir a decimal (`float`) |
+| `Latitud` y `Longitud (WGS84)` con coma decimal | 611.886 filas | Formato | Convertir a decimal (`float`) |
+| `fecha_consulta` y `fecha_cabecera` como texto | 611.886 filas | Formato | Convertir `fecha_consulta` a fecha (`date`); descartar `fecha_cabecera` |
+| `Provincia`, `IDProvincia`, `IDCCAA` constantes | 611.886 filas | Sin variabilidad | Eliminar de `precios_diarios` y documentar alcance |
+| Atributos de estación repetidos diariamente | 611.886 filas | Estructura ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)) | Separar en dos tablas: `precios_diarios` y `estaciones` (470 filas) |
+| `Rótulo` con espacios y variantes tipográficas | 631.037 | Inconsistencia | Aplicar `strip` y colapso de espacios; no agrupar marcas en silver |
+| `Rótulo` sin información (`NINGUNO`, `SIN NOMBRE`) | 3 estaciones | Ausente disfrazado | Convertir a nulo (`NaN`) y revisar caso `IDEESS` 7267 |
+| `Tipo Venta = A` | 2.119 filas (3 est.) | Raro pero válido | Conservar en silver; decidir filtrado en gold |
+| Estaciones con presencia parcial (< 1.438 días) | 244 de 470 est. | Raro pero válido | Conservar sin imputar filas; calcular primera/última aparición en gold si procede |
+| Precios extremos (1,021 y 2,199 €/L) | 0 fuera de rango | Raro pero válido | Conservar sin recorte por umbral tras controles extra |
+| Nulos, duplicados, incoherencia de cabecera | 0 filas | Sin problema | Mantener como aserciones de validación en el pipeline a silver |
 
 ## 5. Decisiones de limpieza
 
-*Pendiente*
+A partir del diagnóstico anterior, la transformación de `raw` a `silver` para los datos del Ministerio sigue estas reglas:
+
+1. **Separación de entidades ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)):**
+   - **`precios_diarios`:** recoge las observaciones diarias por estación (`fecha`, `id_estacion`, `precio`, `tipo_venta`, `remision`), dado que precio, `Tipo Venta` y `Remisión` corresponden a la fecha consultada.
+   - **`estaciones`:** tabla maestra con 470 filas (una por `IDEESS`) con los atributos estáticos vigentes en la fecha de descarga (11/12/2026): `id_estacion`, `rotulo`, `direccion`, `cp`, `municipio`, `id_municipio`, `localidad`, `latitud`, `longitud`, `horario`, `margen` y `fecha_descarga`. Las fechas de primera y última aparición con precio se derivarán en `gold` si son necesarias.
+2. **Tipado de datos:**
+   - `PrecioProducto`, `Latitud` y `Longitud (WGS84)`: sustitución de coma por punto decimal y conversión a tipo numérico (`float`). No se aplican recortes ni eliminación por umbrales de precio.
+   - `fecha_consulta`: conversión a tipo fecha (`date`). Se elimina `fecha_cabecera` tras comprobar su coincidencia exacta al 100 %.
+   - Identificadores (`IDEESS`, `IDMunicipio`, `C.P.`): se conservan como texto (`str`) para preservar los ceros a la izquierda.
+3. **Eliminación de redundancias y columnas constantes:**
+   - Se eliminan `Provincia`, `IDProvincia` e `IDCCAA` por ser constantes dentro del alcance del proyecto (Sevilla, `41`, `01`).
+4. **Limpieza de texto y nulos semánticos:**
+   - En `Rótulo`, se eliminan espacios iniciales/finales y espacios múltiples internos, y se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE`, revisar `IDEESS` 7267). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
+5. **Tratamiento de huecos y casos especiales:**
+   - No se imputan filas para los días ausentes de la fuente (21 y 22/05/2025) ni para los días sin reporte de las 244 estaciones con presencia parcial.
+   - Se conservan las filas con `Tipo Venta = A` en `silver`, dejando para `gold` la decisión de filtrarlas o etiquetarlas al calcular rankings para público general.
+
+*(Pendiente de completar: reglas de limpieza de Brent, BCE y festivos).*
 
 ## 6. Validación y comparación antes/después
 
-*Pendiente*
+*Pendiente de ejecutar el script de limpieza a `silver` y registrar las métricas comparativas (conteo de filas/columnas antes y después, verificación de clave única `(fecha, id_estacion)` en `precios_diarios` y `id_estacion` en `estaciones`, rangos numéricos y ausencia de nulos inesperados).*
 
 ## 7. Conclusiones de viabilidad
 
@@ -389,4 +441,8 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 
 ## 8. Cómo ejecutar
 
-*Pendiente*
+Desde la raíz del repositorio:
+
+1. **Descarga del histórico diario del Ministerio** (guarda los JSON sin modificar en `data/raw/ministerio/AAAA-MM-DD.json`, saltando los días ya existentes y omitiendo días vacíos):
+   ```bash
+   python src/descarga_ministerio.py
