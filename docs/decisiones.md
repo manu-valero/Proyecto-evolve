@@ -97,9 +97,9 @@ Para pasarlo a €/mes usaremos como **supuesto inicial** un vehículo de trabaj
 
 ## D-06. Dominio de respaldo del Ministerio
 
-**Decisión:** consultar primero `sedeaplicaciones.minetur.gob.es` y, si falla tras tres reintentos, `energia.serviciosmin.gob.es`, que ofrece el mismo servicio y la misma ruta.
+**Decisión:** consultar primero `sedeaplicaciones.minetur.gob.es` y, si falla tras tres reintentos, `energia.serviciosmin.gob.es`, que ofrece el mismo servicio y la misma ruta. Finalmente, cambiamos el orden, intentaremos conectar en primer lugar con `energia.serviciosmin.gob.es` y, si falla tras tres reintentos, `sedeaplicaciones.minetur.gob.es`.
 
-**Motivo:** el dominio oficial cortó las conexiones desde Python el 28/11/2026, aunque respondía en el navegador. El dominio alternativo devolvió la misma lista de estaciones en la consulta del 01/10/2026 (440 estaciones). Su `Nota` llega con la tilde mal codificada, sin efecto en el análisis. El 29/11 a las 23:23 respondió el dominio oficial; el 30/11 y el 01/12, el alternativo.
+**Motivo:** el dominio oficial cortó las conexiones desde Python el 28/11/2026, aunque respondía en el navegador. El dominio alternativo devolvió la misma lista de estaciones en la consulta del 01/10/2026 (440 estaciones). Su `Nota` llega con la tilde mal codificada, sin efecto en el análisis. El 29/11 a las 23:23 respondió el dominio oficial; el 30/11 y el 01/12, el alternativo. En las pruebas realizadas los días posteriores no respondió el dominio oficial, pero sí el alternativo. Para la extracción de data raw implicaba demasiado tiempo esperar a las conexiones fallidas, por lo que se ha decidido invertir el orden de consulta. 
 
 **Revisar si:** el dominio oficial deja de fallar, o el alternativo cambia su contenido.
 

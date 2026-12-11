@@ -12,7 +12,7 @@ Detalles
     - Se puede interrumpir y volver a lanzar: salta los días ya descargados.
     - Si un día llega vacío (el Ministerio aún no lo ha publicado, o no hay
       histórico), NO se guarda; así, al repetir más tarde, se vuelve a pedir.
-    - Dominio oficial primero y alternativo si falla (decisión D-06).
+    - Dominio alternativo primero y oficial si falla (decisión D-06).
     - Sin claves ni registro: el servicio es público.
 
 Origen de los datos: Ministerio para la Transición Ecológica y el Reto
@@ -34,8 +34,9 @@ from urllib3.util.retry import Retry
 PROVINCIA = 41  # Sevilla
 PRODUCTO = 4    # Gasóleo A habitual
 DOMINIOS = [
+    "https://energia.serviciosmin.gob.es", 
     "https://sedeaplicaciones.minetur.gob.es",  # oficial
-    "https://energia.serviciosmin.gob.es",      # respaldo (D-06)
+         # respaldo (D-06)
 ]
 RUTA = (
     "/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/"
@@ -48,8 +49,11 @@ CARPETA_RAW = RAIZ / "data" / "raw" / "ministerio"
 def crear_sesion():
     """Sesión HTTP que pide JSON y reintenta ante fallos de conexión o 5xx."""
     sesion = requests.Session()
-    sesion.headers.update({"Accept": "application/json"})
-    reintentos = Retry(total=3, backoff_factor=1, status_forcelist=[500, 502, 503, 504])
+    sesion.headers.update({
+        "Accept": "application/json",
+        "User-Agent": "ReposteHoy/0.1 (proyecto academico)"
+    })
+    reintentos = Retry(total=3, backoff_factor=1, status_forcelist=[429,500, 502, 503, 504])
     sesion.mount("https://", HTTPAdapter(max_retries=reintentos))
     return sesion
 
@@ -59,7 +63,7 @@ def consultar_dia(sesion, dia):
     ruta = RUTA.format(dia=dia.strftime("%d-%m-%Y"), provincia=PROVINCIA, producto=PRODUCTO)
     for dominio in DOMINIOS:
         try:
-            respuesta = sesion.get(dominio + ruta, timeout=30)
+            respuesta = sesion.get(dominio + ruta, timeout=60)
             respuesta.raise_for_status()
             return respuesta.json()
         except (requests.RequestException, ValueError) as error:
