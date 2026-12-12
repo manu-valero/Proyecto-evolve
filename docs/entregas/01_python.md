@@ -153,11 +153,13 @@ Los datos completos se guardan en `data/raw/`, excluida de Git. En el repositori
 - **Geográfica:** provincia de Sevilla (41). Entre 440 y 444 estaciones con gasóleo A en octubre de 2026, y 419 en enero de 2023.
 - **Producto:** solo gasóleo A habitual (ID 4). Quedan fuera los demás gasóleos del listado (Premium, B, C) y el resto de carburantes.
 - **Número de estaciones:** varía de un día a otro. En el histórico del 28/11/2026 hay 439 estaciones; 438 de ellas tienen precio en los precios actuales de esa misma noche. Entre el 28 y el 30/11 los precios actuales devolvieron 438 estaciones, el 01/12 devolvieron 443, el 07/12 devolvieron 442 y el 10/12, 441. Una estación (IDEESS 9701) aparece en el histórico del 28/11 y no en los precios actuales de ese día.
-- **Temporal:** De los 1.440 días entre el 01/01/2023 y el 10/12/2026, hay datos en 1.438 días; faltan el 21/05/2025 y el 22/05/2025 (el servicio responde con lista vacía). En el periodo completo hay 470 estaciones distintas, entre 399 y 445 estaciones por día (mediana 424), sin nulos ni textos vacíos en las 20 columnas y sin duplicados en (fecha, IDEESS). En Tipo Venta, el código P aparece en 609.767 filas y el código A en 2.119 filas (3 estaciones), con 2 estaciones que cambian de valor en el periodo. En Remisión, aparecen dm (432.043 filas) y OM (179.843 filas), cambiando en 56 estaciones.
+- **Temporal:** de los 1.440 días entre el 01/01/2023 y el 10/12/2026, hay datos en 1.438; faltan el 21/05/2025 y el 22/05/2025 (el servicio responde con lista vacía). En el periodo completo hay 470 estaciones distintas, entre 399 y 445 por día (mediana 424) ([apartado 4.1](#41-resumen-de-hallazgos-por-bloque)).
 
 #### Periodo
 
-Consultas comprobadas: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026. La estructura es la misma en todas. Periodo que se descarga para el proyecto: del 01/01/2023 a la fecha de descarga ([D-02](../decisiones.md#d-02-alcance-inicial)).
+Consultas comprobadas en la revisión: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026. La estructura es la misma en todas. Periodo descargado para el proyecto: del 01/01/2023 al 10/12/2026 ([D-02](../decisiones.md#d-02-alcance-inicial)).
+
+Inicio del histórico: en la fase de ideas el servicio devolvió datos para el 01/01/2007 ([`00_ideas.md`](00_ideas.md), probado el 02/11/2026). No se ha vuelto a comprobar porque el alcance empieza el 01/01/2023.
 
 #### Granularidad y variables
 
@@ -173,16 +175,14 @@ Consultas comprobadas: 10/01/2023, 01/10/2026, 04/10/2026 (domingo) y 28/11/2026
 - **Constantes en el alcance:** `Provincia`, `IDProvincia` e `IDCCAA`.
 - **Significado de los códigos**, según los anexos de la [Orden ITC/2308/2007](https://www.boe.es/buscar/act.php?id=BOE-A-2007-14592), que regula cómo comunican los precios las estaciones (anexo I.1.1, tabla 1 y sus notas):
   - `Margen`: «D, I o N (Derecho, Izquierdo, No aplicable)». «El margen D se definirá en sentido creciente del kilometraje de la carretera, siendo I el opuesto y N cuando no sea aplicable».
-  - `Tipo Venta`: «P: venta al público en general» y «R: venta restringida a los asociados o cooperativistas». Existe también el código A: «El código A se pondrá en el caso donde venda productos diferentes al público en general y a sus asociados o cooperativistas» (tabla 1, nota 4). La orden prevé un campo aparte con los productos de venta restringida (`XTOS_VTA_RGDA_COOP`) que el servicio REST no incluye, así que con `A` no se sabe si el gasóleo A de la estación se vende al público.
-  - `Remisión` (`OM`, `dm`): los códigos no aparecen en la orden. **Interpretación no confirmada:** indican quién comunica el precio. La orden obliga a comunicarlo a los «operadores al por mayor» por las estaciones de su red y a los distribuidores al por menor que no forman parte de ella. `OM` sería el operador mayorista y `dm`, el distribuidor minorista. Que cambie de una fecha a otra (apartado 1.8 del notebook) encaja con esta interpretación, pero no la confirma. No se usa como variable del producto, así que esta duda no afecta al análisis.
+  - `Tipo Venta`: «P: venta al público en general» y «R: venta restringida a los asociados o cooperativistas». Existe también el código A: «El código A se pondrá en el caso donde venda productos diferentes al público en general y a sus asociados o cooperativistas» (tabla 1, nota 4). La orden prevé un campo aparte con los productos de venta restringida (`XTOS_VTA_RGDA_COOP`) que el servicio REST no incluye, así que con `A` no se sabe si el gasóleo A de la estación se vende al público. En el periodo completo solo aparecen `P` (609.767 filas) y `A` (2.119 filas de 3 estaciones, 2 de las cuales cambian de valor); `R` no aparece ([apartado 4.1](#41-resumen-de-hallazgos-por-bloque)).
+  - `Remisión` (`OM`, `dm`): los códigos no aparecen en la orden. **Interpretación no confirmada:** indican quién comunica el precio. La orden obliga a comunicarlo a los «operadores al por mayor» por las estaciones de su red y a los distribuidores al por menor que no forman parte de ella. `OM` sería el operador mayorista y `dm`, el distribuidor minorista. Que cambie de una fecha a otra (apartado 1.8 del notebook; en el periodo completo, en 56 estaciones) encaja con esta interpretación, pero no la confirma. No se usa como variable del producto, así que esta duda no afecta al análisis.
   - Los anexos se modificaron en 2020 y en diciembre de 2025 ([BOE-A-2025-25592](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-25592)), pero esas versiones se publican en la sede electrónica del Ministerio y no las hemos consultado. Los valores que aparecen en los datos coinciden con los de 2007.
-- **Calidad en las fechas revisadas:** sin precios vacíos ni valores no numéricos, sin `IDEESS` duplicados. [AMPLIAR con el periodo completo cuando esté descargado.]
+- **Calidad en el periodo completo:** sin nulos ni textos vacíos, sin duplicados en (fecha, `IDEESS`), todos los precios numéricos (entre 1,021 y 2,199 €/L) y todas las coordenadas dentro de la provincia. Detalle en el [apartado 4.1](#41-resumen-de-hallazgos-por-bloque); problemas y tratamiento, en el [4.2](#42-resumen-de-problemas-detectados-y-tratamiento).
 
 #### Pendiente
 
-1. Valores de `Tipo Venta` y cambios de `Remisión` en el periodo completo (en el histórico del 10/01/2023 aparece `A` en 2 estaciones), en el EDA.
-2. Inicio real del histórico y periodo descargado.
-3. Comprobación de privacidad (campos que identifiquen a personas físicas).
+Nada en la revisión. Los tres puntos que quedaban se cerraron con el EDA ([apartado 4](#4-eda-y-diagnóstico-de-calidad)): valores de `Tipo Venta` y `Remisión` (ver Granularidad), inicio del histórico y periodo descargado (ver Periodo) y privacidad (ver Protección y privacidad).
 
 #### Evidencias
 
