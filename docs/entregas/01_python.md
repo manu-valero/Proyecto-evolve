@@ -403,7 +403,8 @@ El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/mi
 | `fecha_consulta` y `fecha_cabecera` como texto | 611.886 filas | Formato | Convertir `fecha_consulta` a fecha (`date`); descartar `fecha_cabecera` |
 | `Provincia`, `IDProvincia`, `IDCCAA` constantes | 611.886 filas | Sin variabilidad | Eliminar de `precios_diarios` y documentar alcance |
 | Atributos de estación repetidos diariamente | 611.886 filas | Estructura ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)) | Separar en dos tablas: `precios_diarios` y `estaciones` (470 filas) |
-| `Rótulo` con espacios y variantes tipográficas | 631.037 | Inconsistencia | Aplicar `strip` y colapso de espacios; no agrupar marcas en silver |
+| `Rótulo` con espacios y variantes tipográficas | 13.716 filas (10 est.) con espacios | Inconsistencia | Aplicar `strip` y colapso de espacios; no agrupar marcas en silver |
+| `Dirección` y `Localidad` con espacios sobrantes | 20.975 filas (16 est.) y 596.346 filas (459 est.) | Inconsistencia | Aplicar `strip` y colapso de espacios |
 | `Rótulo` sin información (`NINGUNO`, `SIN NOMBRE`) | 3 estaciones | Ausente disfrazado | Convertir a nulo (`NaN`) y revisar caso `IDEESS` 7267 |
 | `Tipo Venta = A` | 2.119 filas (3 est.) | Raro pero válido | Conservar en silver; decidir filtrado en gold |
 | Estaciones con presencia parcial (< 1.438 días) | 244 de 470 est. | Raro pero válido | Conservar sin imputar filas; calcular primera/última aparición en gold si procede |
@@ -424,7 +425,8 @@ A partir del diagnóstico anterior, la transformación de `raw` a `silver` para 
 3. **Eliminación de redundancias y columnas constantes:**
    - Se eliminan `Provincia`, `IDProvincia` e `IDCCAA` por ser constantes dentro del alcance del proyecto (Sevilla, `41`, `01`).
 4. **Limpieza de texto y nulos semánticos:**
-   - En `Rótulo`, se eliminan espacios iniciales/finales y espacios múltiples internos, y se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE`, revisar `IDEESS` 7267). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
+   - En `Rótulo`, `Dirección` y `Localidad`, se eliminan espacios iniciales/finales y espacios múltiples internos.
+   - En `Rótulo`, además, se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE`, revisar `IDEESS` 7267). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
 5. **Tratamiento de huecos y casos especiales:**
    - No se imputan filas para los días ausentes de la fuente (21 y 22/05/2025) ni para los días sin reporte de las 244 estaciones con presencia parcial.
    - Se conservan las filas con `Tipo Venta = A` en `silver`, dejando para `gold` la decisión de filtrarlas o etiquetarlas al calcular rankings para público general.
