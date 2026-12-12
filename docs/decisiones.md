@@ -11,10 +11,11 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 | [D-03](#d-03-criterio-de-evaluación) | Criterio de evaluación: sin información futura y con partición temporal | 1 | Vigente |
 | [D-04](#d-04-medición-del-valor-para-el-usuario) | Medición del valor: ahorro de «dónde» y «cuándo», pendiente de contrastar con usuarios | 1 | Vigente |
 | [D-05](#d-05-brent-y-tipo-de-cambio-a-las-0800) | Incorporación del Brent y del tipo de cambio según lo disponible a las 08:00 | 1 | Pendiente |
-| [D-06](#d-06-dominio-de-respaldo-del-ministerio) | Dominio de respaldo del Ministerio | 1 | Vigente |
+| [D-06](#d-06-dominio-de-respaldo-del-ministerio) | Dominio de respaldo del Ministerio | 1 | Sustituida por D-10 |
 | [D-07](#d-07-respaldo-del-bce) | Respaldo del BCE ante fallos de la API | 1 | Vigente |
 | [D-08](#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran) | Alternativa al Brent si sus condiciones de uso no se aclaran | 1 | Provisional |
 | [D-09](#d-09-atributos-de-las-estaciones) | Atributos de las estaciones: precio, `Tipo Venta` y `Remisión` por día; el resto, actuales | 1 | Vigente |
+| [D-10](#d-10-orden-de-los-dominios-del-ministerio) | Orden de los dominios del Ministerio: primero el alternativo | 1 | Vigente |
 
 ---
 
@@ -97,9 +98,11 @@ Para pasarlo a €/mes usaremos como **supuesto inicial** un vehículo de trabaj
 
 ## D-06. Dominio de respaldo del Ministerio
 
-**Decisión:** consultar primero `sedeaplicaciones.minetur.gob.es` y, si falla tras tres reintentos, `energia.serviciosmin.gob.es`, que ofrece el mismo servicio y la misma ruta. Finalmente, cambiamos el orden, intentaremos conectar en primer lugar con `energia.serviciosmin.gob.es` y, si falla tras tres reintentos, `sedeaplicaciones.minetur.gob.es`.
+> **Sustituida por [D-10](#d-10-orden-de-los-dominios-del-ministerio)**: se mantienen los dos dominios, pero se consulta primero el alternativo.
 
-**Motivo:** el dominio oficial cortó las conexiones desde Python el 28/11/2026, aunque respondía en el navegador. El dominio alternativo devolvió la misma lista de estaciones en la consulta del 01/10/2026 (440 estaciones). Su `Nota` llega con la tilde mal codificada, sin efecto en el análisis. El 29/11 a las 23:23 respondió el dominio oficial; el 30/11 y el 01/12, el alternativo. En las pruebas realizadas los días posteriores no respondió el dominio oficial, pero sí el alternativo. Para la extracción de data raw implicaba demasiado tiempo esperar a las conexiones fallidas, por lo que se ha decidido invertir el orden de consulta. 
+**Decisión:** consultar primero `sedeaplicaciones.minetur.gob.es` y, si falla tras tres reintentos, `energia.serviciosmin.gob.es`, que ofrece el mismo servicio y la misma ruta.
+
+**Motivo:** el dominio oficial cortó las conexiones desde Python el 28/11/2026, aunque respondía en el navegador. El dominio alternativo devolvió la misma lista de estaciones en la consulta del 01/10/2026 (440 estaciones). Su `Nota` llega con la tilde mal codificada, sin efecto en el análisis. El 29/11 a las 23:23 respondió el dominio oficial; el 30/11 y el 01/12, el alternativo.
 
 **Revisar si:** el dominio oficial deja de fallar, o el alternativo cambia su contenido.
 
@@ -144,6 +147,18 @@ El rótulo solo se usará como variable predictora si el EDA lo justifica. En es
 **Motivo:** el histórico devuelve el precio de la fecha consultada, pero los atributos descriptivos actuales de la estación (apartado 1.8 del [notebook del Ministerio](../notebooks/01_python/01_revision_ministerio.ipynb) y ficha 3.1 de [`01_python.md`](entregas/01_python.md#31-servicio-rest-de-precios-de-carburantes-ministerio)). No hay una historia de esos atributos que conservar. Repetirlos en cada fila diaria daría a entender que sí la hay.
 
 **Revisar si:** el Ministerio publica atributos históricos o aparece otra fuente con la marca de cada estación por fecha.
+
+---
+
+## D-10. Orden de los dominios del Ministerio
+
+**Decisión:** la descarga del histórico (`src/descarga_datos.py`) consulta primero `energia.serviciosmin.gob.es` y, si falla tras tres reintentos, el dominio oficial `sedeaplicaciones.minetur.gob.es`. El notebook de revisión del Ministerio conserva el orden de D-06, porque es la evidencia de la revisión.
+
+**Motivo:** en las pruebas posteriores a D-06 el dominio oficial no respondió y el alternativo sí. Con el oficial primero, cada día de la descarga esperaba a que agotara sus reintentos, y la descarga completa (unos 1.440 días) tardaba demasiado. Los dos dominios devuelven los mismos datos (D-06).
+
+**Revisar si:** el alternativo deja de responder o cambia su contenido, o el oficial vuelve a responder de forma estable.
+
+Sustituye a [D-06](#d-06-dominio-de-respaldo-del-ministerio).
 
 ---
 

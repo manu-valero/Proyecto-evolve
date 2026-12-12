@@ -12,7 +12,7 @@ Detalles
     - Se puede interrumpir y volver a lanzar: salta los días ya descargados.
     - Si un día llega vacío (el Ministerio aún no lo ha publicado, o no hay
       histórico), NO se guarda; así, al repetir más tarde, se vuelve a pedir.
-    - Dominio alternativo primero y oficial si falla (decisión D-06).
+    - Dominio alternativo primero y oficial si falla (decisión D-10).
     - Sin claves ni registro: el servicio es público.
 
 Origen de los datos: Ministerio para la Transición Ecológica y el Reto
@@ -33,10 +33,9 @@ from urllib3.util.retry import Retry
 # --- Configuración (alcance: decisión D-02) ---------------------------------
 PROVINCIA = 41  # Sevilla
 PRODUCTO = 4    # Gasóleo A habitual
-DOMINIOS = [
-    "https://energia.serviciosmin.gob.es", 
-    "https://sedeaplicaciones.minetur.gob.es",  # oficial
-         # respaldo (D-06)
+DOMINIOS = [  # orden de consulta (D-10)
+    "https://energia.serviciosmin.gob.es",      # alternativo
+    "https://sedeaplicaciones.minetur.gob.es",  # oficial, como respaldo
 ]
 RUTA = (
     "/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestresHist/"
