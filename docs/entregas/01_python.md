@@ -390,7 +390,7 @@ El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/mi
    - **Constantes:** `Provincia` (`SEVILLA`), `IDProvincia` (`41`) e `IDCCAA` (`01`) tienen un único valor en todo el dataset.
    - **Variables del día consultado ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)):** `Tipo Venta` presenta `P` (609.767 filas) y `A` (2.119 filas en 3 estaciones; 2 estaciones cambian de valor). `Remisión` presenta `dm` (432.043 filas) y `OM` (179.843 filas; 56 estaciones cambian de valor). `Margen` toma los valores `D`, `N` e `I`.
    - **Municipios y rótulos:** 97 municipios distintos. En `Rótulo`, la marca más frecuente es `REPSOL` (124.296 filas), seguida de `SHELL` y `CEPSA`, con espacios sobrantes y variantes tipográficas (p. ej., `'REPSOL '`, `PERTROPRIX`).
-9. **Estabilidad de estaciones:** hay 470 estaciones (`IDEESS`) distintas. 226 están presentes los 1.438 días; la mediana de presencia es de 1.437 días y el mínimo es de 15 días (244 estaciones tienen presencia parcial por aperturas, cierres o días sin reporte). Todos los ficheros se descargaron el 11/12/2026 y 0 estaciones muestran más de un valor en `Rótulo`, `Dirección`, `Municipio`, `Localidad` u `Horario`, confirmando [D-09](../decisiones.md#d-09-atributos-de-las-estaciones).
+9. **Estabilidad de estaciones:** hay 470 estaciones (`IDEESS`) distintas. 226 están presentes los 1.438 días; la mediana de presencia es de 1.437 días y el mínimo es de 15 días (244 estaciones tienen presencia parcial por aperturas, cierres o días sin reporte). Todos los ficheros se descargaron el 12/12/2026 y 0 estaciones muestran más de un valor en `Rótulo`, `Dirección`, `Municipio`, `Localidad` u `Horario`, confirmando [D-09](../decisiones.md#d-09-atributos-de-las-estaciones).
 10. **Privacidad:** no existen datos de personas físicas; los rótulos individuales corresponden a marcas comerciales, razones sociales o denominaciones locales, y las direcciones son ubicaciones públicas de establecimientos comerciales.
 
 ### 4.2 Resumen de problemas detectados y tratamiento
@@ -405,7 +405,7 @@ El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/mi
 | Atributos de estación repetidos diariamente | 611.886 filas | Estructura ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)) | Separar en dos tablas: `precios_diarios` y `estaciones` (470 filas) |
 | `Rótulo` con espacios y variantes tipográficas | 13.716 filas (10 est.) con espacios | Inconsistencia | Aplicar `strip` y colapso de espacios; no agrupar marcas en silver |
 | `Dirección` y `Localidad` con espacios sobrantes | 20.975 filas (16 est.) y 596.346 filas (459 est.) | Inconsistencia | Aplicar `strip` y colapso de espacios |
-| `Rótulo` sin información (`NINGUNO`, `SIN NOMBRE`) | 3 estaciones | Ausente disfrazado | Convertir a nulo (`NaN`) y revisar caso `IDEESS` 7267 |
+| `Rótulo` sin información (`NINGUNO`, `SIN NOMBRE` y el número `7267`) | 3 estaciones | Ausente disfrazado | Convertir a nulo (`NaN`) |
 | `Tipo Venta = A` | 2.119 filas (3 est.) | Raro pero válido | Conservar en silver; decidir filtrado en gold |
 | Estaciones con presencia parcial (< 1.438 días) | 244 de 470 est. | Raro pero válido | Conservar sin imputar filas; calcular primera/última aparición en gold si procede |
 | Precios extremos (1,021 y 2,199 €/L) | 0 fuera de rango | Raro pero válido | Conservar sin recorte por umbral tras controles extra |
@@ -417,7 +417,7 @@ A partir del diagnóstico anterior, la transformación de `raw` a `silver` para 
 
 1. **Separación de entidades ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)):**
    - **`precios_diarios`:** recoge las observaciones diarias por estación (`fecha`, `id_estacion`, `precio`, `tipo_venta`, `remision`), dado que precio, `Tipo Venta` y `Remisión` corresponden a la fecha consultada.
-   - **`estaciones`:** tabla maestra con 470 filas (una por `IDEESS`) con los atributos estáticos vigentes en la fecha de descarga (11/12/2026): `id_estacion`, `rotulo`, `direccion`, `cp`, `municipio`, `id_municipio`, `localidad`, `latitud`, `longitud`, `horario`, `margen` y `fecha_descarga`. Las fechas de primera y última aparición con precio se derivarán en `gold` si son necesarias.
+   - **`estaciones`:** tabla maestra con 470 filas (una por `IDEESS`) con los atributos estáticos vigentes en la fecha de descarga (12/12/2026): `id_estacion`, `rotulo`, `direccion`, `cp`, `municipio`, `id_municipio`, `localidad`, `latitud`, `longitud`, `horario`, `margen` y `fecha_descarga`. Las fechas de primera y última aparición con precio se derivarán en `gold` si son necesarias.
 2. **Tipado de datos:**
    - `PrecioProducto`, `Latitud` y `Longitud (WGS84)`: sustitución de coma por punto decimal y conversión a tipo numérico (`float`). No se aplican recortes ni eliminación por umbrales de precio.
    - `fecha_consulta`: conversión a tipo fecha (`date`). Se elimina `fecha_cabecera` tras comprobar su coincidencia exacta al 100 %.
@@ -426,7 +426,7 @@ A partir del diagnóstico anterior, la transformación de `raw` a `silver` para 
    - Se eliminan `Provincia`, `IDProvincia` e `IDCCAA` por ser constantes dentro del alcance del proyecto (Sevilla, `41`, `01`).
 4. **Limpieza de texto y nulos semánticos:**
    - En `Rótulo`, `Dirección` y `Localidad`, se eliminan espacios iniciales/finales y espacios múltiples internos.
-   - En `Rótulo`, además, se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE`, revisar `IDEESS` 7267). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
+   - En `Rótulo`, además, se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE` y el rótulo numérico `7267` de la estación 9186). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
 5. **Tratamiento de huecos y casos especiales:**
    - No se imputan filas para los días ausentes de la fuente (21 y 22/05/2025) ni para los días sin reporte de las 244 estaciones con presencia parcial.
    - Se conservan las filas con `Tipo Venta = A` en `silver`, dejando para `gold` la decisión de filtrarlas o etiquetarlas al calcular rankings para público general.
