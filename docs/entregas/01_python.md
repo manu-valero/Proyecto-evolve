@@ -451,7 +451,7 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 
 ## 4. EDA y diagnóstico de calidad
 
-El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/ministerio/`, 01/01/2023 a 10/12/2026) está en el notebook `05_eda_limpieza.ipynb` (solo diagnóstico, sin modificar los datos crudos).
+El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/ministerio/`, 01/01/2023 a 10/12/2026) está en el notebook [`05_eda_limpieza_ministerio.ipynb`](../../notebooks/01_python/05_eda_limpieza_ministerio.ipynb) (solo diagnóstico, sin modificar los datos crudos).
 
 ### 4.1 Resumen de hallazgos por bloque
 
