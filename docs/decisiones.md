@@ -16,6 +16,7 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 | [D-08](#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran) | Alternativa al Brent si sus condiciones de uso no se aclaran | 1 | Provisional |
 | [D-09](#d-09-atributos-de-las-estaciones) | Atributos de las estaciones: precio, `Tipo Venta` y `Remisión` por día; el resto, actuales | 1 | Vigente |
 | [D-10](#d-10-orden-de-los-dominios-del-ministerio) | Orden de los dominios del Ministerio: primero el alternativo | 1 | Vigente |
+| [D-11](#d-11-festivos-locales-fuera-del-alcance-inicial) | Festivos locales fuera del alcance inicial | 1 | Vigente |
 
 ---
 
@@ -159,6 +160,22 @@ El rótulo solo se usará como variable predictora si el EDA lo justifica. En es
 **Revisar si:** el alternativo deja de responder o cambia su contenido, o el oficial vuelve a responder de forma estable.
 
 Sustituye a [D-06](#d-06-dominio-de-respaldo-del-ministerio).
+
+---
+
+## D-11. Festivos locales fuera del alcance inicial
+
+**Decisión:** en esta versión solo se usan los festivos nacionales y autonómicos de Andalucía, tomados de la resolución anual del BOE ([ficha 3.4](entregas/01_python.md#34-festivos)). Los festivos locales (hasta dos por municipio) quedan fuera.
+
+**Motivo:**
+- **La zona de datos es toda la provincia** ([D-02](#d-02-alcance-inicial)): 470 estaciones en 97 municipios entre 2023 y 2026. Cada municipio tiene sus propios festivos locales, así que serían unas 800 fechas distintas, y cada una solo afecta a las estaciones de su municipio. Por ejemplo, los de Sevilla capital afectarían a 77 estaciones (16 %). Los nacionales y autonómicos, en cambio, afectan a todas a la vez.
+- **Fuente distinta:** los festivos locales no aparecen en la resolución del BOE. Se publican en una orden anual de la Junta de Andalucía en el BOJA, en otro formato, y varios son móviles (por ejemplo, los ligados a la Feria o al Corpus), así que habría que revisarlos año a año.
+
+**Limitación que asumimos:** en las estaciones de cada municipio hay dos días al año que no se marcan como festivos.
+
+**Revisar si (ampliación futura):**
+- el EDA o el modelo muestran que los festivos influyen en el precio, de forma que merezca la pena afinar el calendario por municipio. Se empezaría por los municipios con más estaciones: Sevilla capital (77), Alcalá de Guadaíra (28) y Dos Hermanas (25);
+- se reduce la zona de datos de D-02 a unos pocos municipios. En ese caso se incorporarían sus festivos locales desde la orden anual de la Junta de Andalucía.
 
 ---
 

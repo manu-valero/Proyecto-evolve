@@ -22,6 +22,7 @@
 | `actual_20261201_2355.json`, `actual_20261202_0800.json` | Lo mismo, la noche del 01 al 02/12/2026 (laborable) | `01_revision_ministerio.ipynb`, apartado 1.6 (noche laborable) |
 | `brent_eia_publicacion_2026-11-25_desde_2023.csv` | Extracto de la serie del Brent de la EIA (publicación del 25/11/2026), desde el 01/01/2023 y con las columnas originales: `Date`, `Europe Brent Spot Price FOB (Dollars per Barrel)`. 986 filas, del 03/01/2023 al 24/11/2026 | `02_revision_brent.ipynb` |
 | `brent_eia_publicacion_2026-11-25_contents.csv` | Hoja `Contents` del mismo fichero: metadatos de la publicación (`Release Date`, `Next Release Date`…) | `02_revision_brent.ipynb` |
+| `festivos_andalucia_2023_2026.csv` | Festivos nacionales y autonómicos de Andalucía de 2023 a 2026 (48 filas): `fecha`, `nombre`, `codigo`, `ambito` y `resolucion` del BOE de origen | `04_revision_festivos.ipynb`, apartado 1.4, que lo genera |
 | `RBRTEd_publicacion_2026-11-25.xls` | Fichero completo de la EIA (serie desde 1987). **Solo en local**: el dato es de Thomson Reuters y no se redistribuye (ver la ficha 3.2 de [`01_python.md`](../docs/entregas/01_python.md#32-precio-del-petróleo-brent-eia)) | Origen de los dos extractos anteriores |
 
 Los dos extractos del Brent los genera el apartado 1.1 de `02_revision_brent.ipynb` cuando existe el `.xls` local. Sin él, el notebook usa los extractos versionados, así que cualquier integrante puede ejecutarlo de principio a fin.

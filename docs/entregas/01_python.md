@@ -1,6 +1,6 @@
 # Actividad 1: Python. Fuentes de datos, EDA y limpieza
 
-**Estado:** en curso (actualizado el 10/12/2026)
+**Estado:** en curso (actualizado el 13/12/2026)
 
 ## Índice
 
@@ -77,7 +77,7 @@ Cada dato cumple uno de estos papeles en el producto:
 | Precio actual por estación | id_estacion, precio (€/L), fecha y hora de actualización | Variable objetivo (en producción) | Ranking del día en el MVP; no se usa para entrenar | Ministerio, precios actuales |
 | Precio del petróleo Brent | fecha, precio ($/barril) | Predictora | Coste de la materia prima: sus variaciones suelen trasladarse al precio en gasolinera con unos días de retraso | EIA |
 | Tipo de cambio euro/dólar | fecha, dólares por euro | Predictora | Convertir el Brent a euros: un euro más débil encarece el combustible aunque el Brent no cambie | BCE |
-| Calendario | fecha, día de la semana, festivo (nacional, autonómico, local) | Predictora | Recoger patrones semanales y efectos de festivos y puentes | BOE (festivos); el día de la semana se calcula a partir de la fecha |
+| Calendario | fecha, día de la semana, festivo (nacional o autonómico; los locales, fuera del alcance por [D-11](../decisiones.md#d-11-festivos-locales-fuera-del-alcance-inicial)) | Predictora | Recoger patrones semanales y efectos de festivos y puentes | BOE (festivos); el día de la semana se calcula a partir de la fecha |
 | Consumo mensual del usuario | litros al mes | Conversión | Pasar el ahorro de €/L a €/mes | Supuesto inicial de 400 L/mes, a validar en entrevistas |
 
 **Limitación de partida:** la recomendación se emite a las 08:00, pero el histórico recoge el precio vigente al cierre de cada día (verificado en el [notebook de revisión](../../notebooks/01_python/01_revision_ministerio.ipynb), apartado 1.6). El precio de «hoy a las 08:00» se aproximará con el cierre de D‑1. En las dos noches observadas, esta aproximación fue exacta en el 85,2 % de las estaciones (de sábado a domingo, 28-29/11/2026) y en el 93,7 % (laborable, 01-02/12/2026); el resto cambió de madrugada, casi siempre en 1 céntimo y como máximo en 5. En producción, el producto usará los precios actuales, que se actualizan cada media hora según la nota del servicio (no verificado, ver ficha 3.1).
@@ -90,7 +90,7 @@ Cada dato cumple uno de estos papeles en el producto:
 | Precio actual por estación | Acceso confirmado; mismos campos que el histórico | — |
 | Brent | Acceso confirmado y estructura revisada ([ficha 3.2](#32-precio-del-petróleo-brent-eia)). Calendario y hora de publicación observados el 02/12 y el 09/12/2026 | Aclarar las condiciones de uso comercial (dato de Thomson Reuters) |
 | Tipo de cambio euro/dólar | Acceso confirmado y estructura revisada ([ficha 3.3](#33-tipo-de-cambio-eurodólar-bce)) | Descarga completa con el script |
-| Festivos | Fuente identificada | Reunir las resoluciones de 2023 a 2026 y decidir el alcance de los festivos locales |
+| Festivos | Acceso confirmado y estructura revisada ([ficha 3.4](#34-festivos)): festivos nacionales y autonómicos de Andalucía de 2023 a 2026 | Construir la tabla en gold (actividad 2). Festivos locales fuera del alcance ([D-11](../decisiones.md#d-11-festivos-locales-fuera-del-alcance-inicial)) |
 | Consumo mensual del usuario | Hipótesis | Validar con 2–3 profesionales, junto con su disposición a esperar o desplazarse ([D-04](../decisiones.md#d-04-medición-del-valor-para-el-usuario)) |
 
 ## 3. Fichas de fuentes
@@ -359,7 +359,83 @@ La descarga tiene 32 columnas: 13 vacías, 17 constantes y 2 que cambian de una 
 
 ### 3.4 Festivos
 
-*Pendiente*
+Comprobaciones en [`04_revision_festivos.ipynb`](../../notebooks/01_python/04_revision_festivos.ipynb).
+
+**Estado:** acceso confirmado y estructura revisada (13/12/2026). Alcance: festivos nacionales y autonómicos de Andalucía de 2023 a 2026. Los festivos locales quedan fuera ([D-11](../decisiones.md#d-11-festivos-locales-fuera-del-alcance-inicial)).
+
+#### Origen y acceso
+
+| Apartado | Contenido |
+| --- | --- |
+| Proveedor | Dirección General de Trabajo (Ministerio de Trabajo y Economía Social), que publica cada año en el BOE la relación de fiestas laborales comunicada por las comunidades autónomas (artículo 45.4 del Real Decreto 2001/1983) |
+| Documentos | Una resolución por año: 2023, [BOE-A-2022-16755](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-16755); 2024, [BOE-A-2023-22014](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-22014); 2025, [BOE-A-2024-21316](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316); 2026, [BOE-A-2025-21667](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667) |
+| Método de obtención | Petición HTTP GET desde Python a la versión XML de cada resolución (`https://www.boe.es/diario_boe/xml.php?id=<identificador>`) y lectura del anexo con la librería estándar (`xml.etree`) |
+| Formato | XML: metadatos (fechas de disposición y de publicación) y texto, con el anexo como tabla (una fila por fecha festiva y una columna por comunidad autónoma) |
+| Requisitos | Ninguno: acceso público, sin registro ni clave |
+| Fecha de acceso | 13/12/2026 |
+| Incidencias | Ninguna |
+
+#### Condiciones de uso
+
+Según las [condiciones de reutilización](https://www.boe.es/informacion/aviso_legal/index.php) del aviso legal del BOE (licencia tipo aprobada por resolución de la Agencia Estatal BOE de 27/06/2024; captura [`boe_condiciones_reutilizacion_2026-12-13.png`](../evidencias/01_python/boe_condiciones_reutilizacion_2026-12-13.png)), sus documentos pueden reutilizarse con fines comerciales y no comerciales.
+
+| Uso | ¿Permitido? |
+| --- | --- |
+| Uso en el producto (comercial y no comercial) | Sí |
+| Transformación y combinación con otras fuentes | Sí, citando la fuente |
+| Redistribución y publicación de muestras en el repositorio | Sí, citando la fuente |
+
+Condiciones que cumplimos:
+- **No desnaturalizar** la información: se copian las fechas, nombres y códigos tal como aparecen en el anexo.
+- **Citar la fuente** con un enlace a boe.es: «Basado en datos de la Agencia Estatal Boletín Oficial del Estado (https://www.boe.es)».
+
+#### Protección y privacidad
+
+- **No contiene datos personales:** son fechas y nombres de fiestas.
+- **Qué se sube al repositorio:** el extracto de los festivos de Andalucía (`data/revision/festivos_andalucia_2023_2026.csv`, 48 filas), que las condiciones permiten redistribuir.
+- No se necesitan credenciales.
+
+#### Frecuencia y cobertura
+
+| Apartado | Contenido |
+| --- | --- |
+| Generación y publicación | Anual. Cada resolución se publica en octubre del año anterior: 14/10/2022, 27/10/2023, 18/10/2024 y 28/10/2025, entre 65 y 79 días antes de empezar el año |
+| Periodo disponible | Una resolución por año. Usamos las de 2023 a 2026 ([D-02](../decisiones.md#d-02-alcance-inicial)); en producción habrá que añadir la de cada año nuevo |
+| Cobertura geográfica | Festivos nacionales y de cada comunidad autónoma. Usamos la columna de Andalucía. No incluye los festivos locales (hasta dos por municipio), que se publican aparte en el BOJA. Quedan fuera porque la zona de datos es toda la provincia (97 municipios) y cada uno tiene los suyos ([D-11](../decisiones.md#d-11-festivos-locales-fuera-del-alcance-inicial)) |
+| Retraso a las 08:00 | Ninguno: el calendario del año se conoce con meses de antelación |
+| ¿Sirve para el producto? | Sí, como variable de calendario: si el día D, o el día siguiente, es festivo |
+
+#### Granularidad y variables
+
+**Qué representa un registro:** un día festivo en Andalucía. **Identificador:** la fecha, sin fechas duplicadas.
+
+| Campo | Significado | Tipo | Ejemplo |
+| --- | --- | --- | --- |
+| `fecha` | Día festivo, ya trasladado cuando corresponde | Fecha | 2026-11-02 |
+| `nombre` | Nombre de la fiesta en el anexo | Texto | Día siguiente a Todos los Santos |
+| `codigo` | Código del anexo: `*` fiesta nacional no sustituible, `**` fiesta nacional que la comunidad no ha sustituido, `***` fiesta de la comunidad autónoma | Texto | `**` |
+| `ambito` | Nacional (`*` y `**`) o autonómico (`***`) | Texto | nacional |
+| `resolucion` | Identificador de la resolución del BOE de origen | Texto | BOE-A-2025-21667 |
+
+Resultados de la revisión (apartado 1.3 del notebook):
+- **12 festivos al año** en Andalucía (48 en total): 31 con código `*`, 13 con `**` y 4 con `***` (el Día de Andalucía).
+- **Traslados:** cuando una fiesta nacional cae en domingo, Andalucía la pasa al lunes. Ocurre 5 veces en el periodo (02/01/2023, 09/12/2024, 13/10/2025, 02/11/2026 y 07/12/2026). Por eso se usa la fecha del anexo y no la de la celebración original.
+- **Festivos en sábado:** 6 en el periodo, que no se trasladan. Como variable, un festivo en sábado se parece más a un sábado normal que a un festivo entre semana; habrá que tenerlo en cuenta al construirla en gold.
+- **Compatibilidad con el Ministerio:** la fecha es el mismo nivel de detalle que el histórico de precios (una fila por día), así que el cruce es directo por fecha.
+- **Limitación:** sin los festivos locales, en las estaciones de cada municipio hay dos días al año que no se marcan como festivos. Por ejemplo, en Sevilla capital afecta a 77 de las 470 estaciones (16 %) ([D-11](../decisiones.md#d-11-festivos-locales-fuera-del-alcance-inicial)).
+
+#### Pendiente
+
+- Construir la tabla de festivos y las variables de calendario en gold (actividad 2).
+- Añadir cada año la resolución nueva. La de 2027 no se ha revisado porque el periodo descargado termina en 2026.
+
+#### Evidencias
+
+- Notebook de revisión: `notebooks/01_python/04_revision_festivos.ipynb`.
+- Extracto: `data/revision/festivos_andalucia_2023_2026.csv`.
+- Capturas en `docs/evidencias/01_python/`:
+  - `boe_festivos_2026_anexo_2026-12-13.png`: anexo de la resolución de 2026, con la columna de Andalucía y los códigos de las fiestas.
+  - `boe_condiciones_reutilizacion_2026-12-13.png`: condiciones de reutilización del aviso legal del BOE.
 
 ### 3.5 Disponibilidad de las fuentes a las 08:00
 
@@ -371,7 +447,7 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 | Ministerio, precios actuales | Precio en el momento de la consulta | Cada media hora, según la nota del servicio | Precio de las 08:00 de D |
 | Brent (EIA) | Precio *spot* de cada día de mercado (lunes a viernes) | Semanal: miércoles hacia las 19:00 CET (observado el 02/12 y el 09/12/2026, entre las 18:55 y las 19:10), con datos hasta el martes | Brent del martes de la última semana publicada: entre 2 (jueves) y 8 días (miércoles) de antigüedad |
 | Tipo de cambio (BCE) | Tipo de referencia del día hábil (concertación de las 14:10–14:15 CET) | Diaria, hacia las 16:00 CET, salvo cierres de TARGET | Tipo del último día hábil publicado (de 1 a 5 días de antigüedad) |
-| Festivos | — | [PENDIENTE, notebook 04 y ficha 3.4] | [PENDIENTE, notebook 04 y ficha 3.4] |
+| Festivos (BOE) | Día festivo del año | Anual, en octubre del año anterior (entre 65 y 79 días antes) | Calendario completo del año: sin retraso |
 
 ## 4. EDA y diagnóstico de calidad
 
@@ -431,7 +507,7 @@ A partir del diagnóstico anterior, la transformación de `raw` a `silver` para 
    - No se imputan filas para los días ausentes de la fuente (21 y 22/05/2025) ni para los días sin reporte de las 244 estaciones con presencia parcial.
    - Se conservan las filas con `Tipo Venta = A` en `silver`, dejando para `gold` la decisión de filtrarlas o etiquetarlas al calcular rankings para público general.
 
-*(Pendiente de completar: reglas de limpieza de Brent, BCE y festivos).*
+*(Pendiente de completar: reglas de limpieza de Brent y BCE).* Los festivos no necesitan limpieza en esta actividad: la revisión no encontró problemas (ficha 3.4) y la tabla se construirá en gold.
 
 ## 6. Validación y comparación antes/después
 
