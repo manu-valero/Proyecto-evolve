@@ -18,7 +18,7 @@ Una fila por estación y día con precio de gasóleo A (611.882 filas, del 01/01
 
 | Columna | Tipo | Descripción |
 | --- | --- | --- |
-| `fecha` | fecha | Día al que corresponde el precio (precio al cierre del día) |
+| `fecha` | fecha y hora | Día al que corresponde el precio (precio al cierre del día). La hora es siempre 00:00 y no tiene significado |
 | `id_estacion` | texto | Identificador de la estación en el Ministerio (`IDEESS`) |
 | `precio` | número | Precio del gasóleo A, en €/L |
 | `tipo_venta` | texto | `P` (venta al público) o `A` (ver ficha 3.1); es el valor de ese día |
@@ -36,7 +36,7 @@ Una fila por estación (470). Los atributos son los vigentes el día de la desca
 | `latitud`, `longitud` | número | Coordenadas (WGS84) |
 | `horario` | texto | Horario de apertura |
 | `margen` | texto | Lado de la vía: `D`, `I` o `N` (ver ficha 3.1) |
-| `fecha_descarga` | fecha | Día en que se descargaron los datos (12/12/2026) |
+| `fecha_descarga` | fecha y hora | Día en que se descargaron los datos (12/12/2026), con la hora a 00:00 |
 
 **Origen de los datos:** Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Hidrocarburos). Datos del 01/01/2023 al 10/12/2026, limpiados según el apartado 5 de [`01_python.md`](../docs/entregas/01_python.md#5-decisiones-de-limpieza).
 

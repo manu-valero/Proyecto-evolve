@@ -73,7 +73,7 @@ Cada dato cumple uno de estos papeles en el producto:
 | Ubicación de la estación | municipio, dirección, latitud, longitud | Filtro o contexto | Filtrar por zona, mostrar el mapa y comparar estaciones del mismo municipio (ahorro de «dónde») | Ministerio |
 | Marca de la estación | rótulo | Predictora y contexto | Las marcas pueden fijar y cambiar precios de forma diferente; además ayuda al usuario a identificar la estación. El histórico solo da la marca actual de cada estación, no la que tenía en cada fecha ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio), [D-09](../decisiones.md#d-09-atributos-de-las-estaciones)) | Ministerio |
 | Horario | horario | Filtro o contexto | Descartar estaciones que no estén abiertas cuando el usuario puede repostar | Ministerio |
-| Tipo de venta | tipo_venta (`P`, `R` o `A`; significado en la [ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Filtro | Excluir estaciones con venta restringida, a las que el usuario no puede acceder. Qué hacer con el código `A` se decidirá en el EDA | Ministerio |
+| Tipo de venta | tipo_venta (`P`, `R` o `A`; significado en la [ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Filtro | Excluir estaciones con venta restringida, a las que el usuario no puede acceder. En los datos solo aparecen `P` y `A` (3 estaciones); las de `A` se conservan en silver y en gold se decidirá si se excluyen ([apartado 5](#5-decisiones-de-limpieza)) | Ministerio |
 | Precio actual por estación | id_estacion, precio (€/L), fecha y hora de actualización | Variable objetivo (en producción) | Ranking del día en el MVP; no se usa para entrenar | Ministerio, precios actuales |
 | Precio del petróleo Brent | fecha, precio ($/barril) | Predictora | Coste de la materia prima: sus variaciones suelen trasladarse al precio en gasolinera con unos días de retraso | EIA |
 | Tipo de cambio euro/dólar | fecha, dólares por euro | Predictora | Convertir el Brent a euros: un euro más débil encarece el combustible aunque el Brent no cambie | BCE |
@@ -86,7 +86,7 @@ Cada dato cumple uno de estos papeles en el producto:
 
 | Dato | Estado | Qué falta |
 | --- | --- | --- |
-| Precio histórico por estación y atributos de la estación | Acceso confirmado y estructura revisada ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio)) | Descargado el periodo completo del 01/01/2023 al 10/12/2026 mediante src/descarga_datos.py (1.438 días con datos de 1.440 posibles; 611.886 filas). |
+| Precio histórico por estación y atributos de la estación | Periodo completo descargado con `src/descarga_datos.py` (01/01/2023 a 10/12/2026: 1.438 días de 1.440 y 611.886 filas), limpiado y guardado en silver ([ficha 3.1](#31-servicio-rest-de-precios-de-carburantes-ministerio), apartados 4 a 6) | — |
 | Precio actual por estación | Acceso confirmado; mismos campos que el histórico | — |
 | Brent | Acceso confirmado y estructura revisada ([ficha 3.2](#32-precio-del-petróleo-brent-eia)). Calendario y hora de publicación observados el 02/12 y el 09/12/2026 | Aclarar las condiciones de uso comercial (dato de Thomson Reuters) |
 | Tipo de cambio euro/dólar | Acceso confirmado y estructura revisada ([ficha 3.3](#33-tipo-de-cambio-eurodólar-bce)) | Descarga completa con el script |
@@ -99,7 +99,7 @@ Una ficha por fuente. Las comprobaciones en las que se basan están en los noteb
 
 ### 3.1 Servicio REST de precios de carburantes (Ministerio)
 
-**Estado:** descarga completa del periodo (01/01/2023 a 10/12/2026) y EDA diagnóstico finalizados. Las condiciones de uso solo habrá que revisarlas si vuelve a publicarse la ficha del conjunto en datos.gob.es (ver Condiciones de uso).
+**Estado:** descarga completa del periodo (01/01/2023 a 10/12/2026), EDA, limpieza y guardado en silver finalizados (apartados 4 a 6). Las condiciones de uso solo habrá que revisarlas si vuelve a publicarse la ficha del conjunto en datos.gob.es (ver Condiciones de uso).
 
 #### Origen y acceso
 
@@ -139,7 +139,7 @@ Los datos describen estaciones de servicio: dirección, municipio, coordenadas, 
 
 Comprobado en el EDA sobre las 470 estaciones: 152 rótulos aparecen en una sola estación y corresponden a marcas, razones sociales (S.L., S.C.A., S.COOP.AND), localidades o siglas. No aparece ningún nombre con apellidos; casos como E.S. IÑIGO, HIJOS DE OLIVA o NUEVA CALONGE no identifican a una persona física concreta, y la dirección corresponde al establecimiento comercial publicado oficialmente.
 
-Los datos completos se guardan en `data/raw/`, excluida de Git. En el repositorio solo quedan las muestras de revisión citadas en Evidencias.
+Los datos descargados se guardan en `data/raw/`, excluida de Git. En el repositorio quedan las muestras de revisión citadas en Evidencias y las tablas limpias de `data/silver/ministerio/` ([D-12](../decisiones.md#d-12-qué-datos-se-suben-al-repositorio)).
 
 #### Frecuencia
 
@@ -187,6 +187,7 @@ Nada en la revisión. Los tres puntos que quedaban se cerraron con el EDA ([apar
 #### Evidencias
 
 - Notebook de revisión: `notebooks/01_python/01_revision_ministerio.ipynb`.
+- EDA, limpieza y silver del periodo completo: `notebooks/01_python/05_eda_limpieza_ministerio.ipynb`.
 - Precios actuales usados en las comparaciones de 1.6: `data/revision/actual_20261128_2355.json` y `data/revision/actual_20261129_0800.json` (noche de sábado a domingo), y `data/revision/actual_20261201_2355.json` y `data/revision/actual_20261202_0800.json` (noche laborable).
 - Capturas en `docs/evidencias/01_python/`:
   - `datosgob_aviso_legal_2026-11-28.png`: condiciones generales de reutilización de datos.gob.es.
@@ -479,8 +480,8 @@ El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/mi
 | Días 21 y 22/05/2025 sin datos | 2 días | Hueco de la fuente | No rellenar en silver; documentar y gestionar desfases en gold |
 | `PrecioProducto` con coma decimal en texto | 611.886 filas | Formato | Convertir a decimal (`float`) |
 | `Latitud` y `Longitud (WGS84)` con coma decimal | 611.886 filas | Formato | Convertir a decimal (`float`) |
-| `fecha_consulta` y `fecha_cabecera` como texto | 611.886 filas | Formato | Convertir `fecha_consulta` a fecha (`date`); descartar `fecha_cabecera` |
-| `Provincia`, `IDProvincia`, `IDCCAA` constantes | 611.886 filas | Sin variabilidad | Eliminar de `precios_diarios` y documentar alcance |
+| `fecha_consulta` y `fecha_cabecera` como texto | 611.886 filas | Formato | Convertir `fecha_consulta` a fecha; descartar `fecha_cabecera` |
+| `Provincia`, `IDProvincia`, `IDCCAA` constantes | 611.886 filas | Sin variabilidad | No pasan a silver; documentar el alcance |
 | Atributos de estación repetidos diariamente | 611.886 filas | Estructura ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)) | Separar en dos tablas: `precios_diarios` y `estaciones` (470 filas) |
 | `Rótulo` con espacios y variantes tipográficas | 13.716 filas (10 est.) con espacios | Inconsistencia | Aplicar `strip` y colapso de espacios; no agrupar marcas en silver |
 | `Dirección` y `Localidad` con espacios sobrantes | 20.975 filas (16 est.) y 596.346 filas (459 est.) | Inconsistencia | Aplicar `strip` y colapso de espacios |
@@ -503,13 +504,13 @@ A partir del diagnóstico anterior, la transformación de `raw` a `silver` para 
    - Las columnas quedan en minúsculas, sin tildes ni espacios. Las que no se nombran (`fecha_cabecera`, los textos originales del precio y las coordenadas y las constantes del punto 3) no pasan a silver.
 2. **Tipado de datos:**
    - `PrecioProducto`, `Latitud` y `Longitud (WGS84)`: sustitución de coma por punto decimal y conversión a tipo numérico (`float`). No se aplican recortes ni eliminación por umbrales de precio.
-   - `fecha_consulta` y `fecha_descarga`: conversión a fecha (sin hora). Se elimina `fecha_cabecera` tras comprobar su coincidencia exacta al 100 %.
+   - `fecha_consulta` y `fecha_descarga`: conversión a fecha. Se guardan con el tipo de fecha y hora de pandas (`datetime64`), con la hora siempre a 00:00: solo cuenta el día. Es el tipo que permiten los cálculos por días (día siguiente, calendario completo, agrupación por semana o mes). Se elimina `fecha_cabecera` tras comprobar su coincidencia exacta al 100 %.
    - Identificadores (`IDEESS`, `IDMunicipio`, `C.P.`): se conservan como texto (`str`) para preservar los ceros a la izquierda.
 3. **Eliminación de redundancias y columnas constantes:**
    - Se eliminan `Provincia`, `IDProvincia` e `IDCCAA` por ser constantes dentro del alcance del proyecto (Sevilla, `41`, `01`).
 4. **Limpieza de texto y nulos semánticos:**
    - En `Rótulo`, `Dirección` y `Localidad`, se eliminan espacios iniciales/finales y espacios múltiples internos.
-   - En `Rótulo`, además, se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE` y el rótulo numérico `7267` de la estación 9186). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
+   - En `Rótulo`, además, se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE` y el rótulo numérico `7267` de la estación 9186). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`): silver conserva el valor publicado, y agrupar marcas es una interpretación que corresponde a gold.
 5. **Precios erróneos:** se eliminan las filas cuyo precio se aleja más de 0,30 €/L del mercado (la mediana del día) y vuelve en 3 días como máximo, deshaciendo al menos el 80 % del salto (función `saltos_ida_vuelta()` del notebook). Son 4 filas de 3 estaciones (apartado 4.1, punto 6). Se elimina la fila en lugar de dejar el precio vacío, para que ese día quede igual que un día sin dato, que es como la fuente representa la ausencia. Los precios alejados de la mediana sin vuelta y las rachas largas con el mismo precio se conservan.
 6. **Tratamiento de huecos y casos especiales:**
    - No se imputan filas para los días ausentes de la fuente (21 y 22/05/2025) ni para los días sin reporte de las 244 estaciones con presencia parcial.
