@@ -96,7 +96,7 @@ Para pasarlo a €/mes usaremos como **supuesto inicial** un vehículo de trabaj
 
 **Decisión:** *pendiente de redactar.* Hay que decidir cómo se incorporan el Brent y el tipo de cambio según lo que se conoce a las 08:00 del día D, teniendo en cuenta que el Brent se publica con retraso semanal y que las dos series tienen calendarios distintos.
 
-**Motivo:** pendiente. Se redactará cuando estén revisados el BCE y el Brent (fichas 3.2 y 3.3).
+**Motivo:** pendiente. El Brent y el BCE ya están revisados (fichas 3.2 y 3.3), pero no se procesan en esta entrega. Se redactará cuando se procesen.
 
 ---
 
