@@ -1,6 +1,6 @@
 # Actividad 1: Python. Fuentes de datos, EDA y limpieza
 
-**Estado:** en curso (actualizado el 13/12/2026)
+**Estado:** entregada (13/12/2026)
 
 ## Índice
 
@@ -23,6 +23,8 @@ Trabajamos con la idea 2 de la [actividad 0](00_ideas.md), **«¿Reposto hoy?»*
 
 La elección es provisional: esta actividad sirve para comprobar si los datos la hacen viable antes de confirmarla en SQL. El motivo de la elección y el descarte de las otras dos ideas están en [D-01](../decisiones.md#d-01-elección-de-la-idea-reposto-hoy).
 
+> **Cambio de enfoque tras el EDA (13/12/2026):** mantenemos la idea, pero la función principal pasa a ser recomendar **dónde** repostar; el «cuándo» queda como función secundaria. Este apartado conserva el planteamiento con el que empezamos la actividad; el motivo del cambio está en la [conclusión de viabilidad](#74-conclusión-de-viabilidad) y en [D-13](../decisiones.md#d-13-enfoque-del-producto-el-dónde-como-función-principal).
+
 ### Alcance
 
 | Parámetro | Valor |
@@ -44,6 +46,8 @@ En esta actividad preparamos los datos que necesitan las dos funciones principal
 - **Recomendación «repostar hoy o esperar»:** el histórico de precios por estación y las variables que pueden ayudar a anticipar su evolución (coste del petróleo, tipo de cambio y calendario).
 
 La predicción y la recomendación se desarrollarán en las actividades 3 y 4. Aquí solo comprobamos que los datos existen, se pueden usar y tienen la calidad suficiente.
+
+Tras el EDA, el ranking de gasolineras pasa a ser la función principal y la recomendación «repostar hoy o esperar», la secundaria ([D-13](../decisiones.md#d-13-enfoque-del-producto-el-dónde-como-función-principal)).
 
 ### Qué queremos comprobar en esta actividad
 
@@ -627,7 +631,16 @@ El «dónde» ahorra unas 40 veces más. Mañana es más barato que hoy solo en 
 
 ### 7.4 Conclusión de viabilidad
 
-*Pendiente de la decisión del equipo sobre el producto, a la vista del ahorro de «dónde» frente al de «cuándo».*
+**Los datos hacen viable el producto, con el foco en el «dónde».**
+
+- **Qué sirve:** el histórico del Ministerio es completo y fiable, y el precio varía lo suficiente entre gasolineras como para que elegir bien ahorre entre 36 y 47 €/mes (dentro del municipio o a 5 km a la redonda). Es un ahorro que puede interesar a un profesional.
+- **Qué no sirve como función principal:** el «cuándo». Aun acertando todos los días si mañana será más barato, el ahorro no llega a 1 €/mes, porque el precio de cada estación apenas se mueve de un día a otro.
+- **Qué cambia:** mantenemos la idea ([D-01](../decisiones.md#d-01-elección-de-la-idea-reposto-hoy)), pero la función principal pasa a ser recomendar la gasolinera más barata cercana, con su ahorro estimado. El «cuándo» queda como función secundaria ([D-13](../decisiones.md#d-13-enfoque-del-producto-el-dónde-como-función-principal)).
+- **Qué se mantiene del alcance:** gasóleo A, provincia de Sevilla, datos desde 2023 y recomendación a las 08:00 ([D-02](../decisiones.md#d-02-alcance-inicial)). No hace falta cambiar de fuente.
+- **Qué queda para las actividades siguientes:**
+  - **Actividad 3:** definir qué se predice para el «dónde» (por ejemplo, qué gasolineras serán las más baratas en los próximos días) y contrastar los ahorros con pruebas estadísticas.
+  - **Actividad 4:** medir si el modelo del «cuándo» supera la referencia «mañana costará lo mismo que hoy» ([D-03](../decisiones.md#d-03-criterio-de-evaluación)). Si no aporta, se descarta, y esa también es una conclusión válida.
+  - **Entrevistas:** confirmar el consumo de 400 L/mes y si el usuario se desviaría por ese ahorro ([D-04](../decisiones.md#d-04-medición-del-valor-para-el-usuario)), y si conoce su ruta del día siguiente. Con la ruta, el producto podría recomendar esperar cuando mañana pase por una zona con gasolineras más baratas (posible ampliación de [D-13](../decisiones.md#d-13-enfoque-del-producto-el-dónde-como-función-principal)).
 
 ## 8. Cómo ejecutar
 

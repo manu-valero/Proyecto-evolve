@@ -6,8 +6,8 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 
 | ID | Decisión | Actividad | Estado |
 | --- | --- | --- | --- |
-| [D-01](#d-01-elección-de-la-idea-reposto-hoy) | Elección de la idea: «¿Reposto hoy?» | 1 | Provisional |
-| [D-02](#d-02-alcance-inicial) | Alcance: gasóleo A, provincia de Sevilla, horizonte de 1 día | 1 | Provisional |
+| [D-01](#d-01-elección-de-la-idea-reposto-hoy) | Elección de la idea: «¿Reposto hoy?» | 1 | Vigente |
+| [D-02](#d-02-alcance-inicial) | Alcance: gasóleo A, provincia de Sevilla, horizonte de 1 día | 1 | Vigente |
 | [D-03](#d-03-criterio-de-evaluación) | Criterio de evaluación: sin información futura y con partición temporal | 1 | Vigente |
 | [D-04](#d-04-medición-del-valor-para-el-usuario) | Medición del valor: ahorro de «dónde» y «cuándo», pendiente de contrastar con usuarios | 1 | Vigente |
 | [D-05](#d-05-brent-y-tipo-de-cambio-a-las-0800) | Incorporación del Brent y del tipo de cambio según lo disponible a las 08:00 | 1 | Pendiente |
@@ -18,6 +18,7 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 | [D-10](#d-10-orden-de-los-dominios-del-ministerio) | Orden de los dominios del Ministerio: primero el alternativo | 1 | Vigente |
 | [D-11](#d-11-festivos-locales-fuera-del-alcance-inicial) | Festivos locales fuera del alcance inicial | 1 | Vigente |
 | [D-12](#d-12-qué-datos-se-suben-al-repositorio) | Qué datos se suben al repositorio: silver del Ministerio sí; raw no | 1 | Vigente |
+| [D-13](#d-13-enfoque-del-producto-el-dónde-como-función-principal) | Enfoque del producto: el «dónde» como función principal | 1 | Vigente |
 
 ---
 
@@ -31,6 +32,8 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 - **Idea 3 (descartada):** los recuentos publicados de sanciones no permiten predecir el riesgo de una empresa sin conocer qué empresas están expuestas o han sido inspeccionadas y sus características.
 
 **Revisar si:** el histórico presenta huecos o fallos que impidan usarlo, o el ahorro potencial medido en la actividad 1 es demasiado pequeño para interesar al usuario (ver D-04).
+
+**Confirmada al cerrar la actividad 1 (13/12/2026):** el histórico es utilizable y el ahorro de elegir gasolinera es suficiente. El del «cuándo» es muy pequeño, así que cambia el enfoque del producto, no la idea ([D-13](#d-13-enfoque-del-producto-el-dónde-como-función-principal)).
 
 ---
 
@@ -56,7 +59,7 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 
 **Revisar si:** en Sevilla hay muy pocos cambios de precio (en ese caso ampliaríamos la zona), o el EDA muestra que 2023 se comporta de forma distinta a 2024–2026 o que el periodo es insuficiente.
 
-**Comprobado en el EDA (13/12/2026):** la zona y el periodo se mantienen. El precio cambia en el 25 % de los días, así que no hace falta ampliar la zona, y 2023 se comporta como 2024 y 2025 en frecuencia de cambios y en ahorro ([apartado 7.1 de `01_python.md`](entregas/01_python.md#71-respuesta-a-las-preguntas-del-apartado-1)). El horizonte de 1 día queda pendiente de la conclusión de viabilidad (apartado 7.4).
+**Comprobado en el EDA (13/12/2026):** la zona y el periodo se mantienen. El precio cambia en el 25 % de los días, así que no hace falta ampliar la zona, y 2023 se comporta como 2024 y 2025 en frecuencia de cambios y en ahorro ([apartado 7.1 de `01_python.md`](entregas/01_python.md#71-respuesta-a-las-preguntas-del-apartado-1)). El horizonte de 1 día se mantiene para la función secundaria del «cuándo» ([D-13](#d-13-enfoque-del-producto-el-dónde-como-función-principal)).
 
 ---
 
@@ -195,6 +198,21 @@ Sustituye a [D-06](#d-06-dominio-de-respaldo-del-ministerio).
 **Motivo:** Git debe guardar el código, la documentación y lo que no se puede regenerar con facilidad. El raw se regenera con el script y, por su tamaño y porque cambia en cada descarga, solo haría crecer el repositorio. Silver es pequeño, es el resultado de nuestra limpieza y permite revisar el trabajo sin repetir una descarga de 30 a 50 minutos.
 
 **Revisar si:** silver crece mucho (por ejemplo, al añadir más provincias o productos), cambian las condiciones de reutilización de alguna fuente o se incorporan a silver datos que no se puedan redistribuir, como el Brent.
+
+---
+
+## D-13. Enfoque del producto: el «dónde» como función principal
+
+**Decisión:**
+- La función principal del producto es **recomendar la gasolinera más barata cercana**, con el ahorro estimado frente al precio habitual de la zona.
+- La recomendación «repostar hoy o esperar a mañana» (el «cuándo») queda como **función secundaria**. Su valor se medirá en la actividad 4 frente a la referencia de [D-03](#d-03-criterio-de-evaluación); si no la supera, se descarta.
+- Qué se predice para el «dónde» se define en la actividad 3 (por ejemplo, qué gasolineras serán las más baratas en los próximos días).
+- **Posible ampliación:** combinar el «dónde» con la ruta prevista del usuario. Si al día siguiente pasa por una zona con gasolineras más baratas, recomendarle esperar. El ahorro seguiría viniendo de elegir gasolinera, y como el precio de cada estación apenas cambia de un día a otro, el de hoy sirve de estimación para mañana. Requiere conocer la ruta del usuario, que no está en nuestros datos; se validará en las entrevistas.
+- El nombre «¿Reposto hoy?» se mantiene como provisional y puede cambiar para reflejar el nuevo enfoque.
+
+**Motivo:** en el EDA de la actividad 1 ([apartado 7 de `01_python.md`](entregas/01_python.md#7-conclusiones-de-viabilidad)), elegir bien la gasolinera ahorra entre 36 y 47 €/mes (municipio o 3–5 km, con 400 L/mes), mientras que el «cuándo», aun acertando todos los días, ahorra menos de 1 €/mes: el precio de cada estación cambia en el 25 % de los días y casi siempre en 1 céntimo. El «Revisar si» de [D-01](#d-01-elección-de-la-idea-reposto-hoy) pedía revisar la idea si el ahorro era demasiado pequeño; lo es para el «cuándo», no para el «dónde». Decidido por el equipo el 13/12/2026.
+
+**Revisar si:** las entrevistas muestran que el usuario no se desviaría por ese ahorro, o el modelo de la actividad 4 muestra que el «cuándo» aporta más de lo esperado (por ejemplo, con otro horizonte o en periodos de subidas fuertes).
 
 ---
 

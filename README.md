@@ -12,11 +12,11 @@ Proyecto transversal (TFM) del máster de Data Science e IA de Evolve.
 
 ## Producto
 
-**«¿Reposto hoy?»** (nombre provisional): una herramienta que ayuda a profesionales con vehículo diésel a ahorrar en combustible con los precios oficiales de las gasolineras. Alcance inicial: gasóleo A en la provincia de Sevilla, con datos desde el 01/01/2023 ([D-01](docs/decisiones.md#d-01-elección-de-la-idea-reposto-hoy), [D-02](docs/decisiones.md#d-02-alcance-inicial)).
+**«¿Reposto hoy?»** (nombre provisional): una herramienta que ayuda a profesionales con vehículo diésel a ahorrar en combustible recomendándoles la gasolinera más barata cercana, con los precios oficiales. La recomendación de repostar hoy o esperar a mañana queda como función secundaria. Alcance inicial: gasóleo A en la provincia de Sevilla, con datos desde el 01/01/2023 ([D-01](docs/decisiones.md#d-01-elección-de-la-idea-reposto-hoy), [D-02](docs/decisiones.md#d-02-alcance-inicial), [D-13](docs/decisiones.md#d-13-enfoque-del-producto-el-dónde-como-función-principal)).
 
 ## Estado
 
-**Actividad 1 completada (13/12/2026).** Hemos confirmado el acceso a las fuentes, descargado y limpiado el histórico de precios del Ministerio (611.882 precios diarios de 470 gasolineras) y medido el ahorro potencial. La idea se confirmará antes de SQL, a partir de las [conclusiones de viabilidad](docs/entregas/01_python.md#7-conclusiones-de-viabilidad).
+**Actividad 1 completada (13/12/2026).** Hemos confirmado el acceso a las fuentes, descargado y limpiado el histórico de precios del Ministerio (611.882 precios diarios de 470 gasolineras) y medido el ahorro potencial. Los datos hacen viable el producto con el foco en elegir gasolinera, que ahorra entre 36 y 47 €/mes frente a menos de 1 €/mes de esperar a mañana ([conclusiones de viabilidad](docs/entregas/01_python.md#74-conclusión-de-viabilidad)).
 
 | Actividad | Documento | Código y resultados |
 | --- | --- | --- |
