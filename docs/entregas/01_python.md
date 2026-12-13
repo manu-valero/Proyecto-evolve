@@ -562,7 +562,72 @@ Silver se guarda en `data/silver/ministerio/`: `precios_diarios.parquet` (unos 1
 
 ## 7. Conclusiones de viabilidad
 
-*Pendiente*
+Las cifras salen del [notebook 05](../../notebooks/01_python/05_eda_limpieza_ministerio.ipynb) (diagnóstico, limpieza y validación) y del [notebook 06](../../notebooks/01_python/06_eda_preguntas_producto.ipynb) (cambios de precio y ahorro), y la disponibilidad, de la [tabla 3.5](#35-disponibilidad-de-las-fuentes-a-las-0800).
+
+### 7.1 Respuesta a las preguntas del apartado 1
+
+**1. ¿El histórico es utilizable? Sí.**
+
+- **Días:** 1.438 de 1.440. Faltan el 21 y el 22/05/2025, que vienen vacíos en el origen.
+- **Estaciones:** entre 399 y 445 por día, 470 en total.
+- **Errores:** sin nulos ni duplicados en el precio. Solo 4 filas tienen precios erróneos y se eliminan.
+- **Validación:** silver pasa los 13 controles ([apartado 6](#6-validación-y-comparación-antesdespués)).
+- **2023:** se comporta como 2024 y 2025 en frecuencia de cambios y en ahorro, así que se usa ([D-02](../decisiones.md#d-02-alcance-inicial)). El año distinto es 2026, por la subida del primer trimestre.
+
+**2. ¿El precio cambia lo suficiente? Cambia a menudo, pero poco.**
+
+- **Frecuencia:** una estación cambia el precio en el 25 % de los días.
+- **Magnitud:** cuando cambia, lo normal es 1 céntimo (el 90 % de los cambios es de 3,4 céntimos o menos). Sube y baja casi por igual.
+- **Por día de la semana:** cambia más entre semana (~30 %) que en fin de semana (domingo, 13 %).
+- **Por estación:** varía mucho. 20 estaciones cambian menos del 5 % de los días y 65, más de la mitad.
+
+**3. ¿Cuánto puede ahorrar el usuario?** Con el supuesto de 400 L/mes ([D-04](../decisiones.md#d-04-medición-del-valor-para-el-usuario)):
+
+| Ahorro | €/L | €/mes |
+| --- | --- | --- |
+| «Dónde», dentro del municipio | 0,089 | 36 |
+| «Dónde», en un radio de 3 / 5 / 10 km | 0,100 / 0,117 / 0,148 | 40 / 47 / 59 |
+| «Cuándo» (techo: acertar todos los días) | 0,002 | 0,9 |
+
+El «dónde» ahorra unas 40 veces más. Mañana es más barato que hoy solo en el 13 % de los días, y la diferencia suele ser de 1 céntimo.
+
+**4. ¿Qué está disponible a las 08:00?** Lo resume la tabla 3.5:
+
+- **Ministerio:** el cierre de D‑1, publicado de madrugada.
+- **Brent:** con 2 a 8 días de retraso.
+- **BCE:** con 1 a 5 días.
+- **Festivos:** todo el año, sin retraso.
+
+### 7.2 Información que falta
+
+- **El precio a las 08:00:** el histórico guarda el precio al cierre del día. Solo se puede obtener guardando cada mañana los precios actuales, desde ahora en adelante.
+- **Los atributos históricos de las estaciones** (rótulo, horario): solo tenemos los del día de la descarga ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)).
+- **Los festivos locales** ([D-11](../decisiones.md#d-11-festivos-locales-fuera-del-alcance-inicial)).
+- **El Brent y el tipo de cambio procesados**, y las condiciones de uso del Brent ([D-08](../decisiones.md#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran)). No hacen falta para el mínimo de esta actividad.
+- **Datos del usuario:**
+  - el consumo real (los 400 L/mes son un supuesto);
+  - si se desviaría por ese ahorro;
+  - dónde está.
+
+  Esto se valida con las entrevistas (D-04).
+
+### 7.3 Limitaciones y sesgos
+
+- **Precio al cierre en lugar de las 08:00:** entre el cierre de D‑1 y las 08:00 de D cambia el precio en el 6–15 % de las estaciones.
+- **Marca y horario actuales**, aplicados a todo el periodo (D-09).
+- **Cobertura:** solo están las estaciones que comunican su precio, y solo la provincia de Sevilla. Los resultados no se pueden generalizar a otras provincias.
+- **Rachas sin cambios conservadas:** por ejemplo, la estación 7266, con 238 días al mismo precio mientras el mercado bajaba.
+- **Las 3 estaciones con venta restringida (`A`)** quedan fuera del cálculo del ahorro.
+- **El ahorro de «dónde» es optimista:**
+  - supone que el usuario normalmente reposta al precio mediano;
+  - las distancias son en línea recta, no por carretera;
+  - en Sevilla capital (102 €/mes) supone cruzar la ciudad.
+- **El ahorro de «cuándo» es un techo:** un modelo real ahorraría menos.
+- **2026** es un año atípico, por la subida del primer trimestre.
+
+### 7.4 Conclusión de viabilidad
+
+*Pendiente de la decisión del equipo sobre el producto, a la vista del ahorro de «dónde» frente al de «cuándo».*
 
 ## 8. Cómo ejecutar
 

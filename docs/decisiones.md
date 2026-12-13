@@ -44,7 +44,7 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 | Zona | Provincia de Sevilla (ID 41), con foco en Sevilla capital y su área metropolitana |
 | Momento de la recomendación | 08:00 del día D |
 | Horizonte de predicción | 1 día: ¿el precio de mañana será menor que el de hoy? |
-| Periodo descargado | Del 01/01/2023 hasta la fecha de descarga. En el EDA se decidirá si 2023 se usa o se empieza en 2024 |
+| Periodo descargado | Del 01/01/2023 hasta la fecha de descarga. 2023 se usa: el EDA muestra que es comparable con 2024 y 2025 |
 
 **Motivo:**
 - **Gasóleo A:** es el carburante de nuestro usuario principal, que trabaja con furgonetas y vehículos diésel.
@@ -55,6 +55,8 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 - **Sin 2022:** entre abril y diciembre de 2022 estuvo vigente la bonificación general de 20 céntimos por litro y hubo una subida de precios excepcional, por lo que ese año no representa el mercado actual.
 
 **Revisar si:** en Sevilla hay muy pocos cambios de precio (en ese caso ampliaríamos la zona), o el EDA muestra que 2023 se comporta de forma distinta a 2024–2026 o que el periodo es insuficiente.
+
+**Comprobado en el EDA (13/12/2026):** la zona y el periodo se mantienen. El precio cambia en el 25 % de los días, así que no hace falta ampliar la zona, y 2023 se comporta como 2024 y 2025 en frecuencia de cambios y en ahorro ([apartado 7.1 de `01_python.md`](entregas/01_python.md#71-respuesta-a-las-preguntas-del-apartado-1)). El horizonte de 1 día queda pendiente de la conclusión de viabilidad (apartado 7.4).
 
 ---
 
