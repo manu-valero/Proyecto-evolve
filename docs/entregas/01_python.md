@@ -566,8 +566,40 @@ Silver se guarda en `data/silver/ministerio/`: `precios_diarios.parquet` (unos 1
 
 ## 8. Cómo ejecutar
 
-Desde la raíz del repositorio:
+Todo se ejecuta desde la raíz del repositorio, con **Python 3.14** y las dependencias de [`requirements.txt`](../../requirements.txt).
 
-1. **Descarga del histórico diario del Ministerio** (guarda los JSON sin modificar en `data/raw/ministerio/AAAA-MM-DD.json`, saltando los días ya existentes y omitiendo días vacíos):
+### 8.1 Preparar el entorno
+
+En Windows (PowerShell):
+
+```powershell
+py -3.14 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+En macOS o Linux, crear el entorno con `python3.14 -m venv .venv` y activarlo con `source .venv/bin/activate`. En VS Code, seleccionar el kernel `.venv` en cada notebook.
+
+### 8.2 Opción rápida: análisis desde silver
+
+Las tablas limpias del Ministerio están en el repositorio ([D-12](../decisiones.md#d-12-qué-datos-se-suben-al-repositorio)), así que [`06_eda_preguntas_producto.ipynb`](../../notebooks/01_python/06_eda_preguntas_producto.ipynb) se puede ejecutar directamente (*Run All*), sin descargar nada. Tarda unos segundos.
+
+### 8.3 Pipeline completo del Ministerio
+
+1. **Descargar el histórico** en `data/raw/ministerio/`, un JSON sin modificar por día:
+
    ```bash
-   python src/descarga_ministerio.py
+   python src/descarga_datos.py --hasta 2026-12-10
+   ```
+
+   - `--hasta 2026-12-10` reproduce el periodo de esta entrega; sin él, descarga hasta ayer. `--desde` vale por defecto 01/01/2023.
+   - La primera vez tarda entre 30 y 50 minutos. Si se interrumpe, se vuelve a lanzar el mismo comando: salta los días ya descargados.
+   - Al terminar muestra un resumen. Los días vacíos esperados son el 21 y el 22/05/2025, que no se guardan. Si hay fallos de conexión, basta con repetir el comando.
+2. **Ejecutar [`05_eda_limpieza_ministerio.ipynb`](../../notebooks/01_python/05_eda_limpieza_ministerio.ipynb)** (*Restart* y *Run All*): diagnóstico, limpieza, validación y guardado en `data/silver/ministerio/`. Si algún control de validación falla, se detiene sin guardar.
+3. **Ejecutar [`06_eda_preguntas_producto.ipynb`](../../notebooks/01_python/06_eda_preguntas_producto.ipynb)**.
+
+Una descarga nueva debería dar los mismos precios, salvo que el Ministerio corrija su histórico, pero los atributos de las estaciones (rótulo, horario, dirección…) serán los del día en que se descargue ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)), así que `estaciones.parquet` puede cambiar.
+
+### 8.4 Notebooks de revisión de fuentes
+
+Los notebooks 01 a 04 documentan la revisión de cada fuente y no forman parte del pipeline. Conservan la ejecución de su fecha de revisión: algunas celdas consultan servicios en vivo (precios actuales del Ministerio, publicación semanal del Brent o últimos tipos del BCE) y, si se ejecutan otro día, sus salidas cambian. El de festivos sí da el mismo resultado, porque las resoluciones del BOE no cambian. El notebook del Brent usa los extractos de `data/revision/` cuando no encuentra el `.xls` completo, que solo está en local ([D-08](../decisiones.md#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran)).

@@ -5,8 +5,8 @@ Qué hace
     respuesta SIN MODIFICAR en data/raw/ministerio/AAAA-MM-DD.json.
 
 Cómo se usa (desde la raíz del repositorio)
-    python src/descarga_ministerio.py
-    python src/descarga_ministerio.py --desde 2023-01-01 --hasta 2026-12-08
+    python src/descarga_datos.py                      # del 01/01/2023 hasta ayer
+    python src/descarga_datos.py --hasta 2026-12-10   # periodo de la entrega de la actividad 1
 
 Detalles
     - Se puede interrumpir y volver a lanzar: salta los días ya descargados.

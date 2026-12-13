@@ -8,7 +8,11 @@
 
 ## Cómo obtener los datos
 
-*(Pendiente: instrucciones del script de descarga y del pipeline de limpieza.)*
+- **`silver/ministerio/`** ya está en el repositorio: no hace falta generarlo para ejecutar los análisis.
+- **`raw/ministerio/`** se descarga con `python src/descarga_datos.py --hasta 2026-12-10` (periodo de la entrega de la actividad 1; sin `--hasta`, hasta ayer).
+- **`silver/ministerio/`** se regenera a partir de raw con el notebook `notebooks/01_python/05_eda_limpieza_ministerio.ipynb`.
+
+Los pasos completos, con la preparación del entorno, están en el [apartado 8 de `01_python.md`](../docs/entregas/01_python.md#8-cómo-ejecutar).
 
 ## Variables principales
 
