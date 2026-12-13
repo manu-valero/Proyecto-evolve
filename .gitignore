@@ -219,10 +219,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# --- Datos del proyecto ---
-# Se regeneran con src/descarga_datos.py (ver data/README.md)
+# --- Datos del proyecto (D-12) ---
+# raw: se regenera con src/descarga_datos.py (ver data/README.md)
 data/raw/
-data/silver/
+# silver: solo se sube el del Ministerio
+data/silver/*
+!data/silver/ministerio/
 
 # Serie completa del Brent (dato de Thomson Reuters): solo en local.
 # En Git queda el extracto desde 2023 (data/revision/brent_eia_*.csv)

@@ -17,6 +17,7 @@ Este documento recoge las decisiones relevantes del proyecto y su motivo. Si una
 | [D-09](#d-09-atributos-de-las-estaciones) | Atributos de las estaciones: precio, `Tipo Venta` y `Remisión` por día; el resto, actuales | 1 | Vigente |
 | [D-10](#d-10-orden-de-los-dominios-del-ministerio) | Orden de los dominios del Ministerio: primero el alternativo | 1 | Vigente |
 | [D-11](#d-11-festivos-locales-fuera-del-alcance-inicial) | Festivos locales fuera del alcance inicial | 1 | Vigente |
+| [D-12](#d-12-qué-datos-se-suben-al-repositorio) | Qué datos se suben al repositorio: silver del Ministerio sí; raw no | 1 | Vigente |
 
 ---
 
@@ -176,6 +177,22 @@ Sustituye a [D-06](#d-06-dominio-de-respaldo-del-ministerio).
 **Revisar si (ampliación futura):**
 - el EDA o el modelo muestran que los festivos influyen en el precio, de forma que merezca la pena afinar el calendario por municipio. Se empezaría por los municipios con más estaciones: Sevilla capital (77), Alcalá de Guadaíra (28) y Dos Hermanas (25);
 - se reduce la zona de datos de D-02 a unos pocos municipios. En ese caso se incorporarían sus festivos locales desde la orden anual de la Junta de Andalucía.
+
+---
+
+## D-12. Qué datos se suben al repositorio
+
+**Decisión:**
+
+| Carpeta | ¿En Git? | Motivo |
+| --- | --- | --- |
+| `data/raw/` | No | Ocupa 254 MB en 1.438 ficheros, se regenera con `src/descarga_datos.py` y cambia en cada descarga, porque los atributos de las estaciones son los del día en que se descarga ([D-09](#d-09-atributos-de-las-estaciones)) |
+| `data/silver/ministerio/` | Sí | Son dos ficheros parquet de alrededor de 1 MB. Permiten ejecutar los análisis sin descargar los 1.440 días. Las condiciones de reutilización del Ministerio permiten redistribuir los datos citando la fuente ([ficha 3.1](entregas/01_python.md#31-servicio-rest-de-precios-de-carburantes-ministerio)) |
+| `data/revision/` | Sí, salvo el `.xls` del Brent | Son muestras pequeñas que sirven de evidencia. El `.xls` completo no se sube porque el dato es de Thomson Reuters ([D-08](#d-08-alternativa-al-brent-si-sus-condiciones-de-uso-no-se-aclaran)) |
+
+**Motivo:** Git debe guardar el código, la documentación y lo que no se puede regenerar con facilidad. El raw se regenera con el script y, por su tamaño y porque cambia en cada descarga, solo haría crecer el repositorio. Silver es pequeño, es el resultado de nuestra limpieza y permite revisar el trabajo sin repetir una descarga de 30 a 50 minutos.
+
+**Revisar si:** silver crece mucho (por ejemplo, al añadir más provincias o productos), cambian las condiciones de reutilización de alguna fuente o se incorporan a silver datos que no se puedan redistribuir, como el Brent.
 
 ---
 

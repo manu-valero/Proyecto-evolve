@@ -3,8 +3,8 @@
 | Carpeta | Contenido | ¿En Git? |
 | --- | --- | --- |
 | `revision/` | Muestras usadas como evidencia en los notebooks de revisión de la actividad 1 | Sí, salvo el `.xls` del Brent |
-| `raw/` | Datos originales descargados, sin modificar | No: se regeneran con el script de descarga *(pendiente)* |
-| `silver/` | Datos limpios por fuente | No: se regeneran con el pipeline de limpieza *(pendiente)* |
+| `raw/` | Datos originales descargados, sin modificar | No: se regeneran con `src/descarga_datos.py` ([D-12](../docs/decisiones.md#d-12-qué-datos-se-suben-al-repositorio)) |
+| `silver/` | Datos limpios por fuente | Solo `silver/ministerio/` ([D-12](../docs/decisiones.md#d-12-qué-datos-se-suben-al-repositorio)); se regenera con `05_eda_limpieza_ministerio.ipynb` |
 
 ## Cómo obtener los datos
 
@@ -12,7 +12,33 @@
 
 ## Variables principales
 
-*(Pendiente: variables de silver por fuente.)*
+### `silver/ministerio/precios_diarios.parquet`
+
+Una fila por estación y día con precio de gasóleo A (611.882 filas, del 01/01/2023 al 10/12/2026). Clave: `fecha` + `id_estacion`.
+
+| Columna | Tipo | Descripción |
+| --- | --- | --- |
+| `fecha` | fecha | Día al que corresponde el precio (precio al cierre del día) |
+| `id_estacion` | texto | Identificador de la estación en el Ministerio (`IDEESS`) |
+| `precio` | número | Precio del gasóleo A, en €/L |
+| `tipo_venta` | texto | `P` (venta al público) o `A` (ver ficha 3.1); es el valor de ese día |
+| `remision` | texto | `dm` u `OM`; es el valor de ese día |
+
+### `silver/ministerio/estaciones.parquet`
+
+Una fila por estación (470). Los atributos son los vigentes el día de la descarga, no los de cada fecha ([D-09](../docs/decisiones.md#d-09-atributos-de-las-estaciones)).
+
+| Columna | Tipo | Descripción |
+| --- | --- | --- |
+| `id_estacion` | texto | Identificador de la estación (`IDEESS`) |
+| `rotulo` | texto | Marca o nombre comercial; nulo en 3 estaciones sin información |
+| `direccion`, `cp`, `municipio`, `id_municipio`, `localidad` | texto | Ubicación |
+| `latitud`, `longitud` | número | Coordenadas (WGS84) |
+| `horario` | texto | Horario de apertura |
+| `margen` | texto | Lado de la vía: `D`, `I` o `N` (ver ficha 3.1) |
+| `fecha_descarga` | fecha | Día en que se descargaron los datos (12/12/2026) |
+
+**Origen de los datos:** Ministerio para la Transición Ecológica y el Reto Demográfico (Geoportal de Hidrocarburos). Datos del 01/01/2023 al 10/12/2026, limpiados según el apartado 5 de [`01_python.md`](../docs/entregas/01_python.md#5-decisiones-de-limpieza).
 
 ## `revision/`
 

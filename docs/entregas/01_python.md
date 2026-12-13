@@ -451,7 +451,7 @@ Qué dato de cada fuente está disponible cuando se emite la recomendación, a l
 
 ## 4. EDA y diagnóstico de calidad
 
-El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/ministerio/`, 01/01/2023 a 10/12/2026) está en el notebook [`05_eda_limpieza_ministerio.ipynb`](../../notebooks/01_python/05_eda_limpieza_ministerio.ipynb) (solo diagnóstico, sin modificar los datos crudos).
+El diagnóstico completo sobre los JSON descargados del Ministerio (`data/raw/ministerio/`, 01/01/2023 a 10/12/2026) está en el notebook [`05_eda_limpieza_ministerio.ipynb`](../../notebooks/01_python/05_eda_limpieza_ministerio.ipynb) (apartados 1 a 11, sin modificar los datos crudos). La limpieza, la validación y el guardado en silver están en los apartados 12 a 15 del mismo notebook (apartados 5 y 6 de este documento).
 
 ### 4.1 Resumen de hallazgos por bloque
 
@@ -500,24 +500,64 @@ A partir del diagnóstico anterior, la transformación de `raw` a `silver` para 
 1. **Separación de entidades ([D-09](../decisiones.md#d-09-atributos-de-las-estaciones)):**
    - **`precios_diarios`:** recoge las observaciones diarias por estación (`fecha`, `id_estacion`, `precio`, `tipo_venta`, `remision`), dado que precio, `Tipo Venta` y `Remisión` corresponden a la fecha consultada.
    - **`estaciones`:** tabla maestra con 470 filas (una por `IDEESS`) con los atributos estáticos vigentes en la fecha de descarga (12/12/2026): `id_estacion`, `rotulo`, `direccion`, `cp`, `municipio`, `id_municipio`, `localidad`, `latitud`, `longitud`, `horario`, `margen` y `fecha_descarga`. Las fechas de primera y última aparición con precio se derivarán en `gold` si son necesarias.
+   - Las columnas quedan en minúsculas, sin tildes ni espacios. Las que no se nombran (`fecha_cabecera`, los textos originales del precio y las coordenadas y las constantes del punto 3) no pasan a silver.
 2. **Tipado de datos:**
    - `PrecioProducto`, `Latitud` y `Longitud (WGS84)`: sustitución de coma por punto decimal y conversión a tipo numérico (`float`). No se aplican recortes ni eliminación por umbrales de precio.
-   - `fecha_consulta`: conversión a tipo fecha (`date`). Se elimina `fecha_cabecera` tras comprobar su coincidencia exacta al 100 %.
+   - `fecha_consulta` y `fecha_descarga`: conversión a fecha (sin hora). Se elimina `fecha_cabecera` tras comprobar su coincidencia exacta al 100 %.
    - Identificadores (`IDEESS`, `IDMunicipio`, `C.P.`): se conservan como texto (`str`) para preservar los ceros a la izquierda.
 3. **Eliminación de redundancias y columnas constantes:**
    - Se eliminan `Provincia`, `IDProvincia` e `IDCCAA` por ser constantes dentro del alcance del proyecto (Sevilla, `41`, `01`).
 4. **Limpieza de texto y nulos semánticos:**
    - En `Rótulo`, `Dirección` y `Localidad`, se eliminan espacios iniciales/finales y espacios múltiples internos.
    - En `Rótulo`, además, se convierten a nulo (`NaN`) los marcadores sin información (`NINGUNO`, `SIN NOMBRE` y el rótulo numérico `7267` de la estación 9186). No se normalizan ni agrupan marcas (p. ej., `CEPSA`/`MOEVE` o erratas como `PERTROPRIX`) en `silver` porque el campo refleja únicamente el rótulo actual y no el histórico.
-5. **Tratamiento de huecos y casos especiales:**
+5. **Precios erróneos:** se eliminan las filas cuyo precio se aleja más de 0,30 €/L del mercado (la mediana del día) y vuelve en 3 días como máximo, deshaciendo al menos el 80 % del salto (función `saltos_ida_vuelta()` del notebook). Son 4 filas de 3 estaciones (apartado 4.1, punto 6). Se elimina la fila en lugar de dejar el precio vacío, para que ese día quede igual que un día sin dato, que es como la fuente representa la ausencia. Los precios alejados de la mediana sin vuelta y las rachas largas con el mismo precio se conservan.
+6. **Tratamiento de huecos y casos especiales:**
    - No se imputan filas para los días ausentes de la fuente (21 y 22/05/2025) ni para los días sin reporte de las 244 estaciones con presencia parcial.
    - Se conservan las filas con `Tipo Venta = A` en `silver`, dejando para `gold` la decisión de filtrarlas o etiquetarlas al calcular rankings para público general.
 
-*(Pendiente de completar: reglas de limpieza de Brent y BCE).* Los festivos no necesitan limpieza en esta actividad: la revisión no encontró problemas (ficha 3.4) y la tabla se construirá en gold.
+La limpieza del Brent y del BCE no forma parte de esta entrega: el mínimo de la actividad pide el proceso completo de al menos una fuente, y de las demás basta con su ficha (3.2 y 3.3). Los festivos no necesitan limpieza en esta actividad: la revisión no encontró problemas (ficha 3.4) y la tabla se construirá en gold.
 
 ## 6. Validación y comparación antes/después
 
-*Pendiente de ejecutar el script de limpieza a `silver` y registrar las métricas comparativas (conteo de filas/columnas antes y después, verificación de clave única `(fecha, id_estacion)` en `precios_diarios` y `id_estacion` en `estaciones`, rangos numéricos y ausencia de nulos inesperados).*
+Las reglas del apartado 5 se aplican en los apartados 12 a 15 del notebook [`05_eda_limpieza_ministerio.ipynb`](../../notebooks/01_python/05_eda_limpieza_ministerio.ipynb).
+
+### 6.1 Validación
+
+Antes de guardar, el notebook comprueba 13 condiciones. Si alguna falla, se detiene y no guarda nada en silver. Se cumplen todas:
+
+| Control | Resultado |
+| --- | --- |
+| Clave `(fecha, id_estacion)` única en `precios_diarios` | ✅ |
+| `id_estacion` única en `estaciones` | ✅ |
+| Las dos tablas tienen las mismas estaciones | ✅ |
+| Sin nulos en `precios_diarios` | ✅ |
+| Sin nulos en `estaciones`, salvo el rótulo | ✅ |
+| Rótulo nulo solo en las 3 estaciones sin información | ✅ |
+| Solo faltan los días documentados (21 y 22/05/2025) | ✅ |
+| Precio entre 1,00 y 2,50 €/L | ✅ |
+| Coordenadas dentro de la provincia | ✅ |
+| Ningún salto de ida y vuelta | ✅ |
+| `tipo_venta` y `remision` con valores conocidos | ✅ |
+| Textos sin espacios sobrantes | ✅ |
+| Filas de silver = filas de raw − filas eliminadas | ✅ |
+
+### 6.2 Comparación antes y después
+
+| | raw | `precios_diarios` | `estaciones` |
+| --- | --- | --- | --- |
+| Filas | 611.886 | 611.882 | 470 |
+| Columnas | 20 | 5 | 12 |
+| Memoria | 206,6 MB | 29,2 MB | 0,1 MB |
+| Celdas nulas | 0 | 0 | 3 (rótulos sin información) |
+| Estaciones | 470 | 470 | 470 |
+| Días | 1.438 | 1.438 | — |
+| Tipo del precio | texto | número | — |
+
+Los estadísticos del precio no cambian al redondear a milésimas (mínimo 1,021, mediana 1,529, media 1,546 y máximo 2,199 €/L). La limpieza corrige formato, estructura y 4 errores puntuales, sin alterar la distribución.
+
+### 6.3 Resultado
+
+Silver se guarda en `data/silver/ministerio/`: `precios_diarios.parquet` (unos 1.000 KB) y `estaciones.parquet` (unos 37 KB). Se suben al repositorio ([D-12](../decisiones.md#d-12-qué-datos-se-suben-al-repositorio)), y sus columnas están descritas en [`data/README.md`](../../data/README.md#variables-principales).
 
 ## 7. Conclusiones de viabilidad
 
